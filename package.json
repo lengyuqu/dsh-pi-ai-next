@@ -1,0 +1,41 @@
+{
+  "name": "dsh-pi-ai-next",
+  "version": "0.1.2",
+  "private": true,
+  "description": "Community DSH 0.2.2-rc.5 adapter overlay with an isolated pi-ai SDK 1.7.0",
+  "repository": { "type": "git", "url": "git+https://github.com/lengyuqu/dsh-pi-ai-next.git" },
+  "homepage": "https://github.com/lengyuqu/dsh-pi-ai-next#readme",
+  "bugs": { "url": "https://github.com/lengyuqu/dsh-pi-ai-next/issues" },
+  "keywords": ["dsh-plugin", "deepseek-harness", "pi-ai", "llm"],
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": { ".": "./lib/index.js", "./package.json": "./package.json" },
+  "files": ["lib", "locale", "cordis.patch.yml", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "VALIDATION.md", "UPSTREAM.md", "CHANGELOG.md"],
+  "packageManager": "pnpm@11.28.5",
+  "engines": { "node": ">=22.19.0", "dsh": "0.2.2-rc.5" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "scripts": { "build": "node scripts/build.mjs", "test": "node scripts/test.mjs", "typecheck": "node scripts/typecheck.mjs" },
+  "dependencies": { "pi-ai-sdk-next": "npm:@earendil-works/pi-ai@1.7.0" },
+  "devDependencies": { "@earendil-works/pi-ai": "1.7.0", "esbuild": "0.27.0", "typescript": "5.9.3" },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-launch-environment": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-util-values": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-timeout": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-brand": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-attachment": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-credentials": "0.2.2-rc.5",
+    "@deepseek-ai/schemastery": "~3.19.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-launch-environment": { "optional": true },
+    "@deepseek-ai/dsh-llm": { "optional": true },
+    "@deepseek-ai/dsh-util-values": { "optional": true },
+    "@deepseek-ai/dsh-timeout": { "optional": true },
+    "@deepseek-ai/dsh-brand": { "optional": true },
+    "@deepseek-ai/dsh-attachment": { "optional": true },
+    "@deepseek-ai/dsh-credentials": { "optional": true },
+    "@deepseek-ai/schemastery": { "optional": true }
+  }
+}

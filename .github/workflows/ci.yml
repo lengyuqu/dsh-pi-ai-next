@@ -1,0 +1,22 @@
+name: Build and SDK checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@11.28.5 --ignore-scripts
+      - run: pnpm install --frozen-lockfile --ignore-scripts --config.auto-install-peers=false
+      - run: pnpm run build
+      - run: pnpm run typecheck
+      - run: node scripts/audit-public.mjs
+      - run: git diff --exit-code -- lib/
+      # Offline Host integration tests require a separately installed, licensed
+      # DSH desktop runtime; see README. CI does not claim to run those tests.

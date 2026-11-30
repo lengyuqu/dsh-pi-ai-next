@@ -1,0 +1,13 @@
+# Never publish local profile backups or diagnostic outputs.
+/backups/
+/artifacts/
+/node_modules/
+/upstream/lib/
+/upstream/locale/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+/coverage/
+/.cache/

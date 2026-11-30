@@ -1,0 +1,107 @@
+# dsh-pi-ai-next
+
+为 **DeepSeek Harness 0.2.2-rc.5** 单独接入 **pi-ai SDK 1.7.0** 的社区适配插件。
+
+> **非官方插件，基于 DSH 内置适配器派生，不是从零重写。** 已在 macOS 桌面版验证；其他系统及其他 DSH 版本未验证。升级 DSH 前请先禁用本插件。
+
+## 它解决什么问题
+
+无需修改桌面应用安装包，将内置 pi-ai 1.3.0 升级为独立加载的 1.7.0，同时保留模型配置、凭据服务与 OAuth 存储。
+
+- 用 `pi-ai-sdk-next` 依赖别名隔离 SDK，避免同名依赖提升干扰其他插件。
+- 共享宿主的 DSH LLM/credentials 接口，不复制第二套核心服务。
+- 保留 `llm-pi-ai` 行 ID 和设置命名空间。
+- 禁用 bundle 即恢复内置适配器；已实际演练回滚。
+- 其他插件直接导入内置 SDK 或自行创建的适配器**不在升级范围内**。
+
+## 安装
+
+1. 确认 DSH 为 **0.2.2-rc.5**，备份当前 profile 的配置。
+2. 从 [Releases](https://github.com/lengyuqu/dsh-pi-ai-next/releases) 下载插件安装包，或在 DSH 插件管理器中使用以下地址安装。建议先安装但保持禁用：
+
+   ```text
+   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.1.2/dsh-pi-ai-next-0.1.2.tgz
+   ```
+
+3. 检查 profile 的 `cordis.patch.yml`：如果 `llm-pi-ai` 行含有旧模块名的 `name` 条件，**只移除该条件，保留 id、config 和全部模型参数**。
+
+   ```yaml
+   # 原配置
+   - id: llm-pi-ai
+     name: '@deepseek-ai/dsh-llm-pi-ai'
+     config:
+       providers: {} # 示例；不要用空对象替换自己的配置
+
+   # 改为
+   - id: llm-pi-ai
+     config:
+       providers: {} # 保留原配置，不是重新填写
+   ```
+
+4. 启用 `dsh-pi-ai-next`，确认宿主插件清单里 `include:llm-pi-ai` 的实现为 `dsh-pi-ai-next` 且状态为 active，再测试自己的模型。
+
+**为什么需要第 3 步？** DSH 非 insert patch 的 `name` 只是匹配条件，不能替换模块。本插件通过再次插入同一行 ID，让当前 Loader 选择最后一项。取消旧模块名条件后，用户配置才能同时匹配新旧适配器。该规则已使用宿主的实际 patch/Loader 实现进行测试。
+
+## 回滚
+
+在设置 → 插件中禁用 **bundle `dsh-pi-ai-next`**，即可恢复内置适配器及 SDK 1.3.0，确认后可卸载。不需要迁移模型和凭据。
+
+若之后手动给用户 patch 加入了模块名条件，需要先取消该条件。不要随意恢复整个旧配置备份，以免覆盖后续新增的模型设置。
+
+## 兼容性取舍
+
+- 补齐 OpenAI Completions/Responses、Anthropic、Bedrock、Mistral、Google 新增 compat 类型的 exhaustive gates。
+- 新字段保持由 SDK 目录管理（withhold），不扩大 DSH 配置表面。
+- Anthropic 强制 `supportsMessageThreads: false`，保持 DSH 全历史回放，避免新版 threads 拒绝后重发改变请求语义。
+- 同步 Qwen Token Plan 路线的目录端点与认证环境变量。
+- 新版 SDK 目录有模型增删。启用前检查原模型 ID，旧 ID 不保证仍在目录中。
+- Codex Responses 的上游 reasoning 默认值、输出上限、developer 指令布局等变化未单独回退；OAuth/SSE/WebSocket 仍需要使用者真实验证。
+
+本插件只声明兼容 **DSH 0.2.2-rc.5**，不提供绕过版本校验的默认开关。
+
+## 开发与测试
+
+需要 Node >=22.19.0；pnpm 11.28.5 需要较新的 Node，建议使用 **Node 24.14+** 或 DSH 自带的 Node/pnpm。依赖安装时禁止生命周期脚本：
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts --config.auto-install-peers=false
+pnpm run build
+pnpm run typecheck
+```
+
+`typecheck` 检查 SDK catalog 与 exhaustive compat gates。桌面应用没有分发完整 DSH 类型声明，因此这不是完整宿主源码类型检查。
+
+宿主集成测试需安装相应 DSH 桌面应用，并设置 `DSH_INSTALL_DIR`。在 DSH 内执行时通常已提供此环境变量；在普通终端可显式设置：
+
+```sh
+export DSH_INSTALL_DIR='/Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh/node_modules/@deepseek-ai/dsh'
+pnpm test
+```
+
+测试启动器默认使用 macOS 桌面应用 Electron，可用 `DSH_ELECTRON` 指定其他路径。20 项离线测试覆盖文本/推理、工具调用、usage、错误分类、取消与超时、Anthropic 签名回放，以及宿主行选择和回滚；只使用 loopback HTTP 和假凭据，不请求真实供应商。
+
+可选配置预检需要额外设置 `DSH_PROFILE_DIR` 为自己的 profile 目录：
+
+```sh
+ELECTRON_RUN_AS_NODE=1 '/Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness' \
+  --expose-internals --import ./test/host-resolution.mjs scripts/preflight.mjs
+```
+
+预检只读配置、不读取凭据文件，也不向供应商发请求，但可能输出 provider/model 标识和配置错误；分享输出前应自行脱敏。没有单独的用户 `llm-pi-ai` patch 时，脚本会拒绝并要求人工检查。
+
+```sh
+# 打包；产物位于 artifacts/
+pnpm --config.ignore-scripts=true pack --pack-destination artifacts
+```
+
+## 源码与许可
+
+- `src/`：从 DSH 适配器派生的源码。
+- `upstream/src/` 和 `upstream/package.json`：未修改的上游源代码快照与版本出处。
+- `lib/`：预构建产物；SDK 保持外部依赖，所有运行时 SDK 导入均重定向到独立别名。
+- `test/`、`scripts/`：离线测试、构建与预检工具。
+- `backups/`、`node_modules/`、本机配置与旧试装产物不纳入 Git 或 Release。
+
+采用 [MIT License](LICENSE)。上游来自 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)，版权声明保留；[pi-ai](https://github.com/earendil-works/pi) 也是 MIT 许可。详见 [第三方声明](THIRD_PARTY_NOTICES.md) 与 [验证范围](VALIDATION.md)。
+
+`private: true` 仅防止意外发布到 npm，不限制 GitHub 源码开放；安装包通过 GitHub Releases 提供。

@@ -1,0 +1,6 @@
+# Loader selects the last inserted entry for an id. Keep the original id so
+# the user's config attaches to this entry and disabling the bundle restores base.
+# A non-insert patch's `name` is only a selector, NOT a module replacement.
+- insert:
+    - id: llm-pi-ai
+      name: dsh-pi-ai-next
