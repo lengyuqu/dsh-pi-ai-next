@@ -9,7 +9,9 @@
 ## 自动检查
 
 - SDK catalog 与 exhaustive compat-gate 类型检查。
-- 20 项离线测试：真实 Host patch/Loader 选择与回滚；SDK public imports；Completions 文本、推理、usage、工具调用；错误分类与单次请求；截断/空输出；取消与超时；Anthropic signed-thinking 回放及禁用 threads。
+- 31 项离线测试：真实 Host patch/Loader 选择与回滚；SDK public imports；Completions 文本、推理、usage、工具调用；错误分类与单次请求；截断/空输出；取消与超时；Anthropic signed-thinking 回放及禁用 threads。
+- 新增保存回归：先用原宿主 ConfigEditor 复现错误，再验证桥接保存、新建 id-only patch、禁用后读取、reset、schema 拒绝、真实 home/CLI 冲突拒绝、激活失败回滚、无关条目转发及卸载清理。
+- 保存回归使用真实宿主 ConfigEditor/profile 组合/YAML/文件锁及临时磁盘；仅 reconcile 用 fixture 替代，不声称自动操作了实际浏览器设置页。
 - `lib/adapter.js.map` 仅引用相对源码，内嵌源码与公开 `src/` 一致。
 - SDK 运行时导入使用独立别名，宿主核心依赖保持共享。
 

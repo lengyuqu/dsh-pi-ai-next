@@ -6,6 +6,11 @@ Upstream: https://github.com/deepseek-ai/deepseek-harness
 Upstream license: https://github.com/deepseek-ai/deepseek-harness/blob/main/LICENSE
 Copyright (c) 2026 DeepSeek. Existing source comments are retained.
 
+The scoped configuration-save bridge also adapts the transaction logic of
+`@deepseek-ai/dsh-config-editor@0.2.2-rc.5` (MIT, Copyright (c) 2026 DeepSeek),
+from `packages/boot/config-editor/src/index.ts` in the same upstream project.
+`yaml` (ISC) and `js-yaml` (MIT) remain external dependencies with their own notices.
+
 Overlay modifications: Copyright (c) 2026 lengyuqu, also MIT licensed.
 The upstream source snapshot and package metadata are preserved in upstream/.
 This is a derivative adapter, not an independent rewrite or an official DeepSeek release.

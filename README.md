@@ -20,7 +20,7 @@
 2. 从 [Releases](https://github.com/lengyuqu/dsh-pi-ai-next/releases) 下载插件安装包，或在 DSH 插件管理器中使用以下地址安装。建议先安装但保持禁用：
 
    ```text
-   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.1.2/dsh-pi-ai-next-0.1.2.tgz
+   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.1.3/dsh-pi-ai-next-0.1.3.tgz
    ```
 
 3. 检查 profile 的 `cordis.patch.yml`：如果 `llm-pi-ai` 行含有旧模块名的 `name` 条件，**只移除该条件，保留 id、config 和全部模型参数**。
@@ -57,6 +57,12 @@
 - 新版 SDK 目录有模型增删。启用前检查原模型 ID，旧 ID 不保证仍在目录中。
 - Codex Responses 的上游 reasoning 默认值、输出上限、developer 指令布局等变化未单独回退；OAuth/SSE/WebSocket 仍需要使用者真实验证。
 
+### 配置保存兼容修复（0.1.3）
+
+DSH 0.2.2-rc.5 的 Loader 对重复行 ID 采用最后一项，但 ConfigEditor 原保存器检查第一项，导致早期版本在模型设置保存时误报 `Configuration for "llm-pi-ai" is overridden by a home patch or command-line overlay`。
+
+0.1.3 给当前 ConfigEditor **实例**安装可撤销的窄范围兼容桥接：只处理本插件替换的 `llm-pi-ai` 槽位，统一读写的行选择规则，并把配置保存为 id-only patch，保证禁用后原适配器仍可读取。保留宿主的文件锁、HMR 串行化、schema 校验、真实 home/CLI 冲突检测及写入失败回滚。其他设置沿用宿主原方法，卸载恢复原实例方法；不改安装包或全局原型。未知重复行拓扑会拒绝写入。
+
 本插件只声明兼容 **DSH 0.2.2-rc.5**，不提供绕过版本校验的默认开关。
 
 ## 开发与测试
@@ -78,7 +84,7 @@ export DSH_INSTALL_DIR='/Applications/DeepSeek Harness.app/Contents/Resources/ap
 pnpm test
 ```
 
-测试启动器默认使用 macOS 桌面应用 Electron，可用 `DSH_ELECTRON` 指定其他路径。20 项离线测试覆盖文本/推理、工具调用、usage、错误分类、取消与超时、Anthropic 签名回放，以及宿主行选择和回滚；只使用 loopback HTTP 和假凭据，不请求真实供应商。
+测试启动器默认使用 macOS 桌面应用 Electron，可用 `DSH_ELECTRON` 指定其他路径。31 项离线测试覆盖文本/推理、工具调用、usage、错误分类、取消与超时、Anthropic 签名回放，以及宿主行选择、配置保存和回滚。保存测试使用真实宿主 ConfigEditor、profile/YAML/文件锁与临时目录，仅以 fixture 替代运行中 Loader 的 reconcile；不访问个人配置。流协议测试只使用 loopback HTTP 和假凭据，不请求真实供应商。
 
 可选配置预检需要额外设置 `DSH_PROFILE_DIR` 为自己的 profile 目录：
 

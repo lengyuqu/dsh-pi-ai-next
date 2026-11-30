@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 — 2026-12-01
+
+- Fix false home/command-line overlay errors when saving `llm-pi-ai` settings.
+- Match Loader last-sibling selection in a scoped ConfigEditor instance bridge; preserve file locks, HMR serialization, validation, conflict detection and rollback.
+- Write id-only configuration overrides so changes survive disabling this bundle.
+- Restore original instance methods on disposal; leave unrelated settings untouched and reject unexpected duplicate-id layouts.
+- Add 11 configuration-save regression checks (31 total offline tests).
+
 ## 0.1.2 — 2026-12-01
 
 First public release.
