@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve, sep } from 'node:path';
+import { join, sep } from 'node:path';
 import { registerHooks } from 'node:module';
 import { parse, stringify } from 'yaml';
 const shim = new URL('./config-editor-host-ops.mjs', import.meta.url).href;
@@ -22,9 +22,12 @@ const replacement = 'dsh-pi-ai-next';
 async function fixture(t, user = [{ id: slot, config: { providers: { fixture: { models: [{ id: 'before' }] } } } }]) {
   const dir = await mkdtemp(join(tmpdir(), 'dsh-config-save-test-'));
   const absolute = await realpath(dir);
+  // Compare against the realpath of tmpdir too: Windows expands 8.3 short names
+  // (ADMINI~1 -> Administrator) during realpath, so the raw tmpdir prefix differs.
+  const tmpRoot = await realpath(tmpdir());
   t.after(async () => {
     assert.equal(await realpath(dir), absolute);
-    assert(absolute.startsWith(resolve(tmpdir()) + sep) || absolute.startsWith('/private' + resolve(tmpdir()) + sep));
+    assert(absolute.startsWith(tmpRoot + sep) || absolute.startsWith('/private' + tmpRoot + sep));
     await rm(absolute, { recursive: true });
   });
   const home = join(dir, 'home'); await mkdir(home);

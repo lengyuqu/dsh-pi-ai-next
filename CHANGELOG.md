@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.4 — 2026-12-01
+
+Windows support and live regression evidence. No runtime adapter change; Windows and macOS load the same `lib/adapter.js`.
+
+- Test launcher no longer hardcodes the macOS app path: it resolves Electron from `DSH_ELECTRON`, then `DSH_NODE_EXECUTABLE`, then the per-platform default install location, and reports every path it tried.
+- Fix a save-regression assertion that always failed on Windows: compare against `realpath(tmpdir())`, because `realpath` expands 8.3 short names (`ADMINI~1` → `Administrator`).
+- Add `pnpm-workspace.yaml` pinning `autoInstallPeers: false` and `verifyDepsBeforeRun: false`. pnpm 11 otherwise runs an implicit install before `pnpm run <script>`, which rewrites `pnpm-lock.yaml` (flipping `autoInstallPeers` to true) and installs host peer packages into `node_modules`.
+- Document the Windows `DSH_INSTALL_DIR` and Electron paths in the README.
+- Record live end-to-end verification on Windows DSH 0.2.2-rc.5: preflight over 5 configured provider routes, plus real streaming calls covering text, multi-turn history, tool calling, reasoning, and system prompts.
+
 ## 0.1.3 — 2026-12-01
 
 - Fix false home/command-line overlay errors when saving `llm-pi-ai` settings.

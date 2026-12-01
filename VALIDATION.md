@@ -3,8 +3,16 @@
 ## 已验证环境
 
 - macOS DSH desktop **0.2.2-rc.5**，内置 pi-ai SDK 1.3.0。
+- Windows 11（x64）DSH desktop **0.2.2-rc.5**：构建、类型检查、31 项离线测试与公开发布审计全部通过。
 - 适配后 SDK：`pi-ai-sdk-next` → `npm:@earendil-works/pi-ai@1.7.0`。
 - 运行时兼容修正在 0.1.1 验证；0.1.2 是首次公开发行，保留相同运行时源码并补充许可、公开文档与发布检查。
+
+## Windows 适配
+
+- 测试启动器不再硬编码 macOS 路径，按 `DSH_ELECTRON` → `DSH_NODE_EXECUTABLE` → 平台默认位置解析 Electron。
+- 保存回归测试的临时目录断言改为与 `realpath(tmpdir())` 比较：Windows 会在 `realpath` 时把 8.3 短名（`ADMINI~1`）展开为完整用户名，原先的前缀断言必然失败。
+- `pnpm-workspace.yaml` 固定 `autoInstallPeers: false` 与 `verifyDepsBeforeRun: false`。pnpm 11 的隐式预检安装会在 `pnpm run` 前改写 `pnpm-lock.yaml` 并装入宿主 peer 包，破坏可复现构建。
+- 未改动运行时适配器源码；Windows 与 macOS 加载同一份 `lib/adapter.js`。
 
 ## 自动检查
 
@@ -21,9 +29,33 @@
 
 个人配置、模型选择、profile 清单和备份不随仓库或 Release 发布。
 
+## 真实网络回归（Windows）
+
+在 Windows 11 + DSH desktop 0.2.2-rc.5 上，使用本机已配置的凭据，对 5 条供应商路由做了真实调用（不输出任何密钥内容）：
+
+| 供应商 | 模型 | API | 结果 |
+|---|---|---|---|
+| openai | gpt-6-luna | openai-responses | 通过 |
+| google | gemini-3.8-flash | google-generative-ai | 通过 |
+| yjmaas | deepseek-v4.1-flash | openai-completions | 通过 |
+| zai-coding-cn | glm-5.3 | openai-completions | 401 上游鉴权失败（凭据问题，非插件缺陷） |
+| nvidia | deepseek-ai/deepseek-v4.1-flash | openai-completions | 410 上游已下线该模型（目录变更，非插件缺陷） |
+
+已覆盖的协议路径：
+
+- 文本流式输出，`text_delta` 增量分片正常。
+- 多轮历史回放：第二轮正确引用第一轮内容。
+- 工具调用：`stopReason: toolUse`，工具名与参数正确解析。
+- 推理路径：reasoning 模型返回 thinking 增量。
+- system prompt 生效。
+
+`scripts/preflight.mjs` 对同一 profile 的 5 条路由报告 `catalogError: null`、`modelErrors: []`，全部可服务。
+
 ## 限制
 
-- 未对所有供应商、OAuth 登录/刷新、Codex SSE/WebSocket 做真实网络回归。
+- 上述真实回归是**个人环境单次验证**，不是可复现的 CI 检查；其他用户需用 `scripts/preflight.mjs` 预检自己的配置。
+- 未覆盖 OAuth 登录/刷新流程、Codex SSE/WebSocket 传输、图片输入与 Bedrock/Mistral/Vertex 路由。
+- 两个失败路由均由上游决定（鉴权、模型下线），未据此改动适配器。
 - 离线测试只发往 loopback HTTP，不使用真实凭据，不代表供应商端到端认证。
 - 桌面包不提供完整 DSH 类型声明，完整宿主源码类型检查不可用；类型检查仅覆盖 SDK catalog 和 exhaustive gates。
 - 新 SDK 目录有模型增删，使用者需要预检自己的配置。

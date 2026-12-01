@@ -2,7 +2,7 @@
 
 为 **DeepSeek Harness 0.2.2-rc.5** 单独接入 **pi-ai SDK 1.7.0** 的社区适配插件。
 
-> **非官方插件，基于 DSH 内置适配器派生，不是从零重写。** 已在 macOS 桌面版验证；其他系统及其他 DSH 版本未验证。升级 DSH 前请先禁用本插件。
+> **非官方插件，基于 DSH 内置适配器派生，不是从零重写。** 已在 macOS 与 Windows 桌面版验证（Windows 含真实模型调用，见 [VALIDATION.md](VALIDATION.md)）。其他 DSH 版本未验证。升级 DSH 前请先禁用本插件。
 
 ## 它解决什么问题
 
@@ -20,7 +20,7 @@
 2. 从 [Releases](https://github.com/lengyuqu/dsh-pi-ai-next/releases) 下载插件安装包，或在 DSH 插件管理器中使用以下地址安装。建议先安装但保持禁用：
 
    ```text
-   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.1.3/dsh-pi-ai-next-0.1.3.tgz
+   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.1.4/dsh-pi-ai-next-0.1.4.tgz
    ```
 
 3. 检查 profile 的 `cordis.patch.yml`：如果 `llm-pi-ai` 行含有旧模块名的 `name` 条件，**只移除该条件，保留 id、config 和全部模型参数**。
@@ -67,7 +67,7 @@ DSH 0.2.2-rc.5 的 Loader 对重复行 ID 采用最后一项，但 ConfigEditor 
 
 ## 开发与测试
 
-需要 Node >=22.19.0；pnpm 11.28.5 需要较新的 Node，建议使用 **Node 24.14+** 或 DSH 自带的 Node/pnpm。依赖安装时禁止生命周期脚本：
+需要 Node >=22.19.0；pnpm 11.28.5 需要较新的 Node，建议使用 **Node 24.14+** 或 DSH 自带的 Node/pnpm。仓库的 `pnpm-workspace.yaml` 已固定 `autoInstallPeers: false` 与 `verifyDepsBeforeRun: false`，因此下面的命令在 macOS、Linux、Windows 上都不会改写 `pnpm-lock.yaml`：
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts --config.auto-install-peers=false
@@ -80,16 +80,23 @@ pnpm run typecheck
 宿主集成测试需安装相应 DSH 桌面应用，并设置 `DSH_INSTALL_DIR`。在 DSH 内执行时通常已提供此环境变量；在普通终端可显式设置：
 
 ```sh
+# macOS
 export DSH_INSTALL_DIR='/Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh/node_modules/@deepseek-ai/dsh'
+# Windows (Git Bash)
+export DSH_INSTALL_DIR="$LOCALAPPDATA/Programs/DeepSeek Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh"
 pnpm test
 ```
 
-测试启动器默认使用 macOS 桌面应用 Electron，可用 `DSH_ELECTRON` 指定其他路径。31 项离线测试覆盖文本/推理、工具调用、usage、错误分类、取消与超时、Anthropic 签名回放，以及宿主行选择、配置保存和回滚。保存测试使用真实宿主 ConfigEditor、profile/YAML/文件锁与临时目录，仅以 fixture 替代运行中 Loader 的 reconcile；不访问个人配置。流协议测试只使用 loopback HTTP 和假凭据，不请求真实供应商。
+测试启动器按以下顺序定位桌面应用 Electron：`DSH_ELECTRON` → `DSH_NODE_EXECUTABLE` → 各平台默认安装位置（macOS 的 `/Applications`、Windows 的 `%LOCALAPPDATA%\Programs\DeepSeek Harness`）。31 项离线测试覆盖文本/推理、工具调用、usage、错误分类、取消与超时、Anthropic 签名回放，以及宿主行选择、配置保存和回滚。保存测试使用真实宿主 ConfigEditor、profile/YAML/文件锁与临时目录，仅以 fixture 替代运行中 Loader 的 reconcile；不访问个人配置。流协议测试只使用 loopback HTTP 和假凭据，不请求真实供应商。
 
 可选配置预检需要额外设置 `DSH_PROFILE_DIR` 为自己的 profile 目录：
 
 ```sh
+# macOS
 ELECTRON_RUN_AS_NODE=1 '/Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness' \
+  --expose-internals --import ./test/host-resolution.mjs scripts/preflight.mjs
+# Windows (Git Bash)
+ELECTRON_RUN_AS_NODE=1 "$LOCALAPPDATA/Programs/DeepSeek Harness/DeepSeek Harness.exe" \
   --expose-internals --import ./test/host-resolution.mjs scripts/preflight.mjs
 ```
 
