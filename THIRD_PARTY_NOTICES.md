@@ -16,7 +16,7 @@ The upstream source snapshot and package metadata are preserved in upstream/.
 This is a derivative adapter, not an independent rewrite or an official DeepSeek release.
 
 The pi-ai SDK remains an external dependency, not bundled into the adapter JS.
-`@earendil-works/pi-ai@1.7.0` is MIT licensed; author Mario Zechner.
+`@earendil-works/pi-ai@1.9.1` is MIT licensed; author Mario Zechner.
 Upstream: https://github.com/earendil-works/pi
 Its dependencies retain their respective distributed licenses.
 

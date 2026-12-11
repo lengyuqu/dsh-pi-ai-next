@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 — 2026-12-11
+
+Upgrade the isolated SDK from pi-ai 1.7.0 to 1.9.1 and prepare the package for the Open Plugin Market. The host's built-in SDK 1.3.0 is still untouched.
+
+- Move `pi-ai-sdk-next` and the dev dependency to `@earendil-works/pi-ai@1.9.1`; `scripts/build.mjs` now refuses any other version.
+- Fix a real replay defect inherited from 1.7.0: OpenRouter-style `reasoning_details` deltas that carry only a signature were dropped. pi-ai 1.9.1 parses them as `text: ""` and merges them into the same entry, so signed thinking replay keeps its signature. Verified against both SDKs and covered by a new offline test.
+- Record the new `google-ai-ultra` catalog endpoint in `provider-data.generated.ts`. That key has no `builtinProviders()` entry because pi-ai expects each application to register its own Google OAuth client, so this overlay only supplies the endpoint for a hand-declared route.
+- Refuse `google-interactions` as a configured override: it is one of the protocols the narrow `PROTOCOLS` table deliberately omits. Catalog routes that name it still reach it through their own provider.
+- Add 2 offline regressions for the above (33 tests total) and update the SDK version assertions, typecheck message and preflight summary to 1.9.1.
+- Market readiness: add `icon.svg`, `author`, `./icon` and `./locale/*.json` exports, and `meta.title`/`meta.description` for all eight locales so the market can render a localized title, description and logo from the published package.
+- Refresh the model-count note: 1.7.0 shipped 1701 built-in models, 1.9.1 ships 1699.
+
 ## 0.1.4 — 2026-12-01
 
 Windows support and live regression evidence. No runtime adapter change; Windows and macOS load the same `lib/adapter.js`.

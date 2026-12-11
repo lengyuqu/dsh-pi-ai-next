@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "pi-ai モデルアダプター",
-    "description": "pi-ai を通じて DeepSeek Harness に DeepSeek モデルを接続する、dsh-llm-deepseek の設計検証用実装です。"
+    "title": "pi-ai SDK オーバーレイ",
+    "description": "DeepSeek Harness 0.2.2-rc.5 で llm-pi-ai アダプターを分離した pi-ai SDK 1.9.1 上で動作させます。内蔵 SDK 1.3.0 と他のプラグインは変更しません。"
   }
 }

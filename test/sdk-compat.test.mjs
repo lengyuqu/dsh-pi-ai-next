@@ -1,10 +1,11 @@
-// Entirely offline: real PiAiAdapter -> pi-ai 1.7.0 -> loopback HTTP fixtures.
+// Entirely offline: real PiAiAdapter -> pi-ai 1.9.1 -> loopback HTTP fixtures.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import test from 'node:test';
 import { PiAiAdapter } from '../lib/index.js';
 import { resolveProfiles } from '../src/config.ts';
+import { catalogProvider, catalogProviderIds } from '../src/catalog.ts';
 import { getBuiltinModels, builtinProviders } from '@earendil-works/pi-ai/providers/all';
 
 const fixtureModel = 'offline-fixture';
@@ -85,6 +86,48 @@ test('SDK public imports and chat catalog remain usable', async () => {
   const providers = builtinProviders();
   assert.ok(providers.some(p => p.id === 'qwen-token-plan-individual-cn'));
   assert.ok(getBuiltinModels('deepseek').length > 0);
+});
+
+test('SDK 1.9 google-interactions stays catalog-only, and this build refuses it as an override', () => {
+  // pi-ai 1.9 adds a google-interactions wire protocol and a google-ai-ultra
+  // catalog key. That key has no builtinProviders() entry because pi-ai expects
+  // each application to register its own Google OAuth client, so this overlay
+  // only records its endpoint for a hand-declared route; the route still needs
+  // an explicit api and models, and an override naming the new protocol is
+  // refused because this configuration shape cannot express that client.
+  assert.equal(catalogProvider('google-ai-ultra'), undefined);
+  assert.equal(catalogProviderIds().includes('google-ai-ultra'), false);
+  assert.throws(() => resolveProfiles({ 'google-ai-ultra': {} }), /resolves no models/);
+  const declared = resolveProfiles({ 'google-ai-ultra': {
+    api: 'google-generative-ai', baseURL: 'https://generativelanguage.googleapis.com/v1beta',
+    models: [{ id: 'gemini-3-pro' }],
+  } }).get('google-ai-ultra');
+  assert.equal(declared.piProvider.getModels()[0].baseUrl,
+    'https://generativelanguage.googleapis.com/v1beta');
+  assert.throws(() => resolveProfiles({ [route]: {
+    api: 'google-interactions', baseURL: 'https://example.invalid/v1', models: [{ id: fixtureModel }],
+  } }), /cannot serve/);
+});
+
+test('SDK 1.9 keeps signature-only reasoning_details deltas in replay state', async t => {
+  // OpenRouter streams a reasoning entry's text first and its signature later.
+  // pi-ai 1.7 dropped the signature-only delta; 1.9 parses it as text: '' and
+  // merges it into the entry. Losing it silently breaks signed thinking replay.
+  const ep = await endpoint(t, (_req, res) => sse(res, [
+    chunk({ role: 'assistant', reasoning_details: [{ type: 'reasoning.text', index: 0, text: 'Step one. ' }] }),
+    chunk({ reasoning_details: [{ type: 'reasoning.text', index: 0, text: 'Step two.' }] }),
+    chunk({ reasoning_details: [{ type: 'reasoning.text', index: 0, signature: 'sig-only-delta' }] }),
+    chunk({ content: 'Hello.' }),
+    chunk({}, 'stop', { prompt_tokens: 5, completion_tokens: 3, total_tokens: 8 }),
+  ]));
+  const chunks = await collect(adapter(ep.url).stream({ ...baseOptions, reasoningEffort: 'high' }));
+  assert.equal(finish(chunks).reason.kind, 'stop');
+  assert.equal(chunks.filter(x => x.type === 'text-delta').map(x => x.text).join(''), 'Hello.');
+  const [signature] = finish(chunks).replayState.blocks.map(block => block.thinkingSignature).filter(Boolean);
+  const details = JSON.parse(signature);
+  assert.equal(details.length, 1, 'deltas for one index must merge into one entry');
+  assert.equal(details[0].text, 'Step one. Step two.');
+  assert.equal(details[0].signature, 'sig-only-delta');
 });
 
 test('catalog and custom Anthropic models keep full-history requests', () => {

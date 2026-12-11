@@ -18,8 +18,14 @@ This project is a derivative of **DeepSeek Harness**'s built-in
   SDK aliasing, packaging, and the bundle declaration are maintained separately.
 
 The SDK itself is not copied into this repository. It is consumed as
-`pi-ai-sdk-next`, an npm alias for `@earendil-works/pi-ai@1.7.0`, from
+`pi-ai-sdk-next`, an npm alias for `@earendil-works/pi-ai@1.9.1`, from
 https://github.com/earendil-works/pi under its own MIT license.
+
+`provider-data.generated.ts` records endpoint and auth metadata from the
+installed SDK's `providers/all` export. It is reviewed by hand on each SDK
+upgrade; no generator ships with this repository. The `google-ai-ultra` key is
+recorded without a `builtinProviders()` entry because pi-ai expects each
+application to register its own Google OAuth client.
 
 This is not an official DeepSeek or pi-ai release. See LICENSE and
 THIRD_PARTY_NOTICES.md for redistribution notices.

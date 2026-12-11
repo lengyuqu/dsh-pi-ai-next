@@ -4,8 +4,9 @@
 
 - macOS DSH desktop **0.2.2-rc.5**，内置 pi-ai SDK 1.3.0。
 - Windows 11（x64）DSH desktop **0.2.2-rc.5**：构建、类型检查、31 项离线测试与公开发布审计全部通过。
-- 适配后 SDK：`pi-ai-sdk-next` → `npm:@earendil-works/pi-ai@1.7.0`。
+- 适配后 SDK：`pi-ai-sdk-next` → `npm:@earendil-works/pi-ai@1.9.1`。
 - 运行时兼容修正在 0.1.1 验证；0.1.2 是首次公开发行，保留相同运行时源码并补充许可、公开文档与发布检查。
+- 0.2.0 在 macOS 上重跑全部检查：构建、类型检查、33 项离线测试与公开发布审计通过。SDK 升级的回归证据见下节。
 
 ## Windows 适配
 
@@ -17,11 +18,19 @@
 ## 自动检查
 
 - SDK catalog 与 exhaustive compat-gate 类型检查。
-- 31 项离线测试：真实 Host patch/Loader 选择与回滚；SDK public imports；Completions 文本、推理、usage、工具调用；错误分类与单次请求；截断/空输出；取消与超时；Anthropic signed-thinking 回放及禁用 threads。
+- 33 项离线测试：真实 Host patch/Loader 选择与回滚；SDK public imports；Completions 文本、推理、usage、工具调用；错误分类与单次请求；截断/空输出；取消与超时；Anthropic signed-thinking 回放及禁用 threads；1.9 的 `reasoning_details` 签名增量合并与 `google-interactions` 拒绝。
 - 新增保存回归：先用原宿主 ConfigEditor 复现错误，再验证桥接保存、新建 id-only patch、禁用后读取、reset、schema 拒绝、真实 home/CLI 冲突拒绝、激活失败回滚、无关条目转发及卸载清理。
 - 保存回归使用真实宿主 ConfigEditor/profile 组合/YAML/文件锁及临时磁盘；仅 reconcile 用 fixture 替代，不声称自动操作了实际浏览器设置页。
 - `lib/adapter.js.map` 仅引用相对源码，内嵌源码与公开 `src/` 一致。
 - SDK 运行时导入使用独立别名，宿主核心依赖保持共享。
+
+## SDK 1.7.0 → 1.9.1 回归
+
+- 同一套 33 项离线测试在 1.7.0 与 1.9.1 下均通过；唯一的版本钉住断言随升级同步更新。
+- 上游差异核对：新增 `google-interactions` 协议与 `google-ai-ultra` 目录键；`compat-schema` 与 `models` 类型声明未变；provider 数据 JSON 有 33 处变更，内置模型 1701 → 1699；provider 列表仍为 43 个，无增删。
+- 发现并验证一个真实缺陷：1.7.0 丢弃「只带签名」的 `reasoning_details` 增量，1.9.1 会保留。用同一段 loopback 流分别跑两个 SDK，1.7.0 的回放签名只有文本条目，1.9.1 保留 `signature`。
+- `google-ai-ultra` 不在 `builtinProviders()` 中（需要应用自备 Google OAuth 客户端），因此只作为端点记录，配置仍需显式写 `api`、`baseURL` 和模型。
+- 未对 1.9 的新协议做真实网络调用；OAuth、图片输入与 Bedrock/Mistral/Vertex 仍沿用 0.1.4 的限制。
 
 ## 宿主演练
 

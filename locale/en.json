@@ -1,5 +1,6 @@
 {
   "meta": {
-    "title": "llm-pi-ai"
+    "title": "pi-ai SDK Overlay",
+    "description": "Run the llm-pi-ai adapter on an isolated pi-ai SDK 1.9.1 inside DeepSeek Harness 0.2.2-rc.5, leaving the built-in SDK 1.3.0 and every other plugin untouched."
   }
 }

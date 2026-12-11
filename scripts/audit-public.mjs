@@ -7,7 +7,7 @@ const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).spli
 if (!files.length) throw new Error('No tracked files to audit');
 const forbiddenPaths = /^(?:backups|artifacts|node_modules|upstream\/(?:lib|locale))\/|(?:^|\/)\.env(?:\.|$)|\.log$/;
 const approvedRoot = new Set(['.gitignore', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'cordis.patch.yml',
-  'README.md', 'VALIDATION.md', 'THIRD_PARTY_NOTICES.md', 'UPSTREAM.md', 'LICENSE', 'CHANGELOG.md']);
+  'README.md', 'VALIDATION.md', 'THIRD_PARTY_NOTICES.md', 'UPSTREAM.md', 'LICENSE', 'CHANGELOG.md', 'icon.svg']);
 const allowedPath = file => approvedRoot.has(file)
   || /^(?:\.github\/workflows\/ci\.yml|(?:src|upstream\/src)\/[^/]+\.ts|(?:scripts|test)\/[^/]+\.mjs|locale\/[^/]+\.json|lib\/[^/]+\.js(?:\.map)?|upstream\/(?:package\.json|SHA256SUMS))$/.test(file);
 const checks = [

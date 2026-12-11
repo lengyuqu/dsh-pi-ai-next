@@ -2,7 +2,7 @@ import { build } from 'esbuild';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 const pkg = JSON.parse(await readFile(new URL('../node_modules/pi-ai-sdk-next/package.json', import.meta.url)));
-if (pkg.version !== '1.7.0') throw new Error(`Unexpected SDK version: ${pkg.version}`);
+if (pkg.version !== '1.9.1') throw new Error(`Unexpected SDK version: ${pkg.version}`);
 await mkdir(new URL('../lib/', import.meta.url), { recursive: true });
 await build({
   entryPoints: ['src/index.ts'], outfile: 'lib/adapter.js',

@@ -12,12 +12,12 @@ const { parse } = createRequire(resolve(process.env.DSH_INSTALL_DIR, 'package.js
 const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('package.json', root)));
 
-test('overlay pins private SDK 1.7.0 and shares DSH adapter identity', () => {
-  assert.equal(overlay.sdkVersion, '1.7.0');
-  assert.equal(manifest.dependencies['pi-ai-sdk-next'], 'npm:@earendil-works/pi-ai@1.7.0');
+test('overlay pins private SDK 1.9.1 and shares DSH adapter identity', () => {
+  assert.equal(overlay.sdkVersion, '1.9.1');
+  assert.equal(manifest.dependencies['pi-ai-sdk-next'], 'npm:@earendil-works/pi-ai@1.9.1');
   assert.equal(manifest.dependencies['@earendil-works/pi-ai'], undefined);
   const sdk = JSON.parse(readFileSync(new URL('node_modules/pi-ai-sdk-next/package.json', root)));
-  assert.equal(sdk.version, '1.7.0');
+  assert.equal(sdk.version, '1.9.1');
   assert(overlay.PiAiAdapter.prototype instanceof LlmAdapter);
   const hostSdk = JSON.parse(readFileSync(resolve(process.env.DSH_INSTALL_DIR, '../../@earendil-works/pi-ai/package.json')));
   assert.equal(hostSdk.version, '1.3.0', 'built-in SDK must remain untouched');

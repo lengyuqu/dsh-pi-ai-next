@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "adaptación del modelo pi-ai",
-    "description": "Proporcionar DeepSeek adaptación del modelo a través de pi-ai para DeepSeek Harness como una implementación de diseño verificado de dsh-llm-deepseek."
+    "title": "Superposición del SDK pi-ai",
+    "description": "Ejecuta el adaptador llm-pi-ai con un SDK pi-ai 1.9.1 aislado dentro de DeepSeek Harness 0.2.2-rc.5, sin modificar el SDK integrado 1.3.0 ni el resto de complementos."
   }
 }

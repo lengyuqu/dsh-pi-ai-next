@@ -14,4 +14,4 @@ if (diagnostics.length) {
     getCurrentDirectory: () => process.cwd(), getCanonicalFileName: x => x, getNewLine: () => '\n',
   }));
   process.exitCode = 1;
-} else console.log('SDK catalog and exhaustive compatibility-gate typecheck passed against pi-ai 1.7.0');
+} else console.log('SDK catalog and exhaustive compatibility-gate typecheck passed against pi-ai 1.9.1');

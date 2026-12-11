@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "pi-ai 模型适配",
-    "description": "通过 pi-ai 为 DeepSeek Harness 提供 DeepSeek 模型适配，作为 dsh-llm-deepseek 的设计验证实现。"
+    "title": "pi-ai SDK 独立升级",
+    "description": "为 DeepSeek Harness 0.2.2-rc.5 单独加载 pi-ai SDK 1.9.1，保留内置 1.3.0 与其他插件不受影响，无需修改安装包。"
   }
 }

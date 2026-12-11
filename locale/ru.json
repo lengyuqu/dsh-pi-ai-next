@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "адаптация модели пи-ай",
-    "description": "Обеспечение адаптации модели DeepSeek через pi-ai для DeepSeek Harness в качестве проверенной реализации dsh-llm-deepseek."
+    "title": "Оверлей SDK pi-ai",
+    "description": "Запускает адаптер llm-pi-ai на изолированном pi-ai SDK 1.9.1 в DeepSeek Harness 0.2.2-rc.5, не затрагивая встроенный SDK 1.3.0 и другие плагины."
   }
 }

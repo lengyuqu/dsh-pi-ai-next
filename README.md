@@ -1,12 +1,14 @@
 # dsh-pi-ai-next
 
-为 **DeepSeek Harness 0.2.2-rc.5** 单独接入 **pi-ai SDK 1.7.0** 的社区适配插件。
+[![Open Plugin Market](https://img.shields.io/endpoint?url=https%3A%2F%2Fdshopen.org%2Fbadge%2Fdsh-pi-ai-next.json)](https://dshopen.org/zh/plugins/dsh-pi-ai-next/)
+
+为 **DeepSeek Harness 0.2.2-rc.5** 单独接入 **pi-ai SDK 1.9.1** 的社区适配插件。
 
 > **非官方插件，基于 DSH 内置适配器派生，不是从零重写。** 已在 macOS 与 Windows 桌面版验证（Windows 含真实模型调用，见 [VALIDATION.md](VALIDATION.md)）。其他 DSH 版本未验证。升级 DSH 前请先禁用本插件。
 
 ## 它解决什么问题
 
-无需修改桌面应用安装包，将内置 pi-ai 1.3.0 升级为独立加载的 1.7.0，同时保留模型配置、凭据服务与 OAuth 存储。
+无需修改桌面应用安装包，将内置 pi-ai 1.3.0 升级为独立加载的 1.9.1，同时保留模型配置、凭据服务与 OAuth 存储。
 
 - 用 `pi-ai-sdk-next` 依赖别名隔离 SDK，避免同名依赖提升干扰其他插件。
 - 共享宿主的 DSH LLM/credentials 接口，不复制第二套核心服务。
@@ -16,11 +18,23 @@
 
 ## 安装
 
+### 从开放插件市场安装（推荐）
+
+本插件已收录于 [DSH 开放插件市场](https://dshopen.org/zh/plugins/dsh-pi-ai-next/)。在 DSH 的设置 → 插件 → 市场中搜索 **dsh-pi-ai-next**，或直接打开上面的链接点击安装；安装后仍需按下面的第 3 步取消旧模块名条件。
+
+市场条目按固定的 GitHub 提交收录，安装规格等价于：
+
+```text
+git+https://github.com/lengyuqu/dsh-pi-ai-next.git#<40 位提交>&path:/
+```
+
+### 手动安装
+
 1. 确认 DSH 为 **0.2.2-rc.5**，备份当前 profile 的配置。
 2. 从 [Releases](https://github.com/lengyuqu/dsh-pi-ai-next/releases) 下载插件安装包，或在 DSH 插件管理器中使用以下地址安装。建议先安装但保持禁用：
 
    ```text
-   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.1.4/dsh-pi-ai-next-0.1.4.tgz
+   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.2.0/dsh-pi-ai-next-0.2.0.tgz
    ```
 
 3. 检查 profile 的 `cordis.patch.yml`：如果 `llm-pi-ai` 行含有旧模块名的 `name` 条件，**只移除该条件，保留 id、config 和全部模型参数**。
@@ -54,8 +68,15 @@
 - 新字段保持由 SDK 目录管理（withhold），不扩大 DSH 配置表面。
 - Anthropic 强制 `supportsMessageThreads: false`，保持 DSH 全历史回放，避免新版 threads 拒绝后重发改变请求语义。
 - 同步 Qwen Token Plan 路线的目录端点与认证环境变量。
-- 新版 SDK 目录有模型增删。启用前检查原模型 ID，旧 ID 不保证仍在目录中。
+- 新版 SDK 目录有模型增删（1.7.0 → 1.9.1 共 1701 → 1699 个内置模型）。启用前检查原模型 ID，旧 ID 不保证仍在目录中。
 - Codex Responses 的上游 reasoning 默认值、输出上限、developer 指令布局等变化未单独回退；OAuth/SSE/WebSocket 仍需要使用者真实验证。
+
+### 0.2.0：SDK 升级到 1.9.1
+
+- 独立 SDK 由 1.7.0 升到 1.9.1；宿主内置的 1.3.0 仍不动。
+- 修复上游在 1.7.0 丢弃「只带签名」的 `reasoning_details` 增量的问题：1.9.1 会把该增量按 `text: ""` 解析并合并进同一条目，OpenRouter 一类上游的签名思考回放不再丢签名。
+- 目录新增 `google-ai-ultra` 端点记录与 `google-interactions` 协议。该协议需要应用自备 Google OAuth 客户端，本插件的配置形态无法表达，因此只让目录路由走它，手写路由仍按 4 个协议白名单拒绝。
+- 补齐 1.9 的 catalog/兼容类型检查，新增 2 项离线回归（33 项）。
 
 ### 配置保存兼容修复（0.1.3）
 
@@ -87,7 +108,7 @@ export DSH_INSTALL_DIR="$LOCALAPPDATA/Programs/DeepSeek Harness/resources/app.as
 pnpm test
 ```
 
-测试启动器按以下顺序定位桌面应用 Electron：`DSH_ELECTRON` → `DSH_NODE_EXECUTABLE` → 各平台默认安装位置（macOS 的 `/Applications`、Windows 的 `%LOCALAPPDATA%\Programs\DeepSeek Harness`）。31 项离线测试覆盖文本/推理、工具调用、usage、错误分类、取消与超时、Anthropic 签名回放，以及宿主行选择、配置保存和回滚。保存测试使用真实宿主 ConfigEditor、profile/YAML/文件锁与临时目录，仅以 fixture 替代运行中 Loader 的 reconcile；不访问个人配置。流协议测试只使用 loopback HTTP 和假凭据，不请求真实供应商。
+测试启动器按以下顺序定位桌面应用 Electron：`DSH_ELECTRON` → `DSH_NODE_EXECUTABLE` → 各平台默认安装位置（macOS 的 `/Applications`、Windows 的 `%LOCALAPPDATA%\Programs\DeepSeek Harness`）。33 项离线测试覆盖文本/推理、工具调用、usage、错误分类、取消与超时、Anthropic 签名回放，以及宿主行选择、配置保存和回滚。保存测试使用真实宿主 ConfigEditor、profile/YAML/文件锁与临时目录，仅以 fixture 替代运行中 Loader 的 reconcile；不访问个人配置。流协议测试只使用 loopback HTTP 和假凭据，不请求真实供应商。
 
 可选配置预检需要额外设置 `DSH_PROFILE_DIR` 为自己的 profile 目录：
 
