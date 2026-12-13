@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.2 — 2026-12-14
+
+Fix the configuration-save bridge on DSH 0.3.0-rc.1, which failed with `cannot get property "root" without inject`.
+
+Cordis 4.2 exposes the root context under the `Context.root` **symbol**, not a `root` property, and its Context is a Proxy that throws on a service property it was not given. The bridge read `ctx.root` in three places, so every save through it failed before writing.
+
+- Read the root as `ctx[Context.root]`, matching what 0.3.0-rc.1's own ConfigEditor does.
+- The bridge test fixture now mirrors the Proxy: a `root` property access throws. Reverting the fix fails 8 tests, so the regression cannot come back silently.
+
 ## 0.3.1 — 2026-12-14
 
 Fix the configuration-save regression in 0.3.0. That release removed `config-editor-compat.ts` on the assumption that DSH 0.3.0-rc.1 had fixed the duplicate-row save path; it had not, so saving model settings failed with `Configuration for "llm-pi-ai" is overridden by a home patch or command-line overlay`.

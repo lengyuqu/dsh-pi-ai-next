@@ -1,6 +1,6 @@
 {
   "name": "dsh-pi-ai-next",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "description": "Run the llm-pi-ai adapter on an isolated pi-ai SDK 1.10.0 inside DeepSeek Harness 0.3.0-rc.1, without touching the built-in SDK 1.9.0",
   "author": "lengyuqu",

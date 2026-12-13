@@ -9,7 +9,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import type { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepseek-ai/cordis'
 import { parseEntryYaml, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
 import type { Entry, EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
 import type { ConfigEditor } from '@deepseek-ai/dsh-config-editor'
@@ -113,7 +113,7 @@ export function installConfigEditorBridge(editor: ConfigEditor, context?: Contex
         if (!editor.entries().includes(entry) || entry.fiber === undefined) throw new Error('Configuration entry is no longer available')
         const beforePatches = readProfilePatches('dsh', profile)
         selectedConfig(beforePatches)
-        await reconcileProfilePatches(ctx.root, beforePatches, 'dsh')
+        await reconcileProfilePatches(ctx[Context.root], beforePatches, 'dsh')
         if (!editor.entries().includes(entry) || !isTarget(entry)) throw new Error('Configuration entry changed during reload')
         const loaded = loadProfileDirectory('dsh', profile.dir, profile.installAnchor)
         assertProfileSelectors(loaded.patches)
@@ -181,10 +181,10 @@ export function installConfigEditorBridge(editor: ConfigEditor, context?: Contex
         }
         await writeFileAtomic(path, String(document), { mode: 0o600 })
         try {
-          await reconcileProfilePatches(ctx.root, patches, 'dsh', [SLOT])
+          await reconcileProfilePatches(ctx[Context.root], patches, 'dsh', [SLOT])
         } catch (error) {
           await writeFileAtomic(path, before, { mode: 0o600 })
-          await reconcileProfilePatches(ctx.root, beforePatches, 'dsh')
+          await reconcileProfilePatches(ctx[Context.root], beforePatches, 'dsh')
           throw error
         }
       })

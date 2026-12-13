@@ -18,6 +18,9 @@ registerHooks({ resolve(specifier, context, next) {
 const { ConfigEditor } = await import('@deepseek-ai/dsh-config-editor');
 const { composeEntries, loadProfileDirectory, readProfilePatches, setFixtureRoot } = await import('@deepseek-ai/dsh-app-boot');
 const { installConfigEditorBridge } = await import('../src/config-editor-compat.ts');
+// Cordis 4.2 exposes the root context under a symbol, not a `root` property; a plain
+// `ctx.root` here would hide the bug the bridge must not reintroduce.
+const { Context } = await import('@deepseek-ai/cordis');
 const slot = 'llm-pi-ai';
 const base = '@deepseek-ai/dsh-llm-pi-ai';
 const replacement = 'dsh-pi-ai-next';
@@ -52,18 +55,25 @@ async function fixture(t, user = [{ id: slot, config: { providers: { fixture: { 
   let reconciles = 0, validations = 0, failures = 0, exclusive = 0;
   const entry = { options: {}, fiber: { state: 2, resolveConfig(value) { validations++; if (value.invalid) throw new Error('fixture schema rejection'); } } };
   const ctx = { profileContext, get(name) { return name === 'hmr' ? { async runExclusive(fn) { exclusive++; return fn(); } } : undefined; } };
-  ctx.root = { async fixtureReconcile(patches, refresh) {
+  // A real Cordis context is a Proxy that throws on a service property it was not
+  // given; mirror that so a stray `ctx.root` read fails here instead of in production.
+  const rootFixture = { async fixtureReconcile(patches, refresh) {
     reconciles++;
     if (refresh && failures > 0) { failures--; throw new Error('fixture activation failure'); }
     const selected = composeEntries([patches]).filter(row => row.id === slot).at(-1);
     entry.options = structuredClone(selected);
   } };
+  Object.defineProperty(ctx, 'root', {
+    get() { throw new Error('cannot get property "root" without inject'); },
+    configurable: true,
+  });
+  ctx[Context.root] = rootFixture;
   const editor = Object.create(ConfigEditor.prototype);
   editor.ownerContext = ctx;
   editor.entries = () => [entry];
   // 0.3.0's ConfigEditor reconciles through its own import; point that at this fixture.
-  setFixtureRoot(ctx.root);
-  await ctx.root.fixtureReconcile(readProfilePatches('dsh', profileContext));
+  setFixtureRoot(ctx[Context.root]);
+  await ctx[Context.root].fixtureReconcile(readProfilePatches('dsh', profileContext));
   const before = await readFile(patchPath, 'utf8');
   return { dir, home, ctx, editor, entry, patchPath, manifest, before,
     counts: () => ({ reconciles, validations, exclusive }), failActivation() { failures = 1; },
