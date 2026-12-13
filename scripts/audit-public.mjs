@@ -29,12 +29,15 @@ for (const file of files) {
   for (const [label, pattern] of checks) if (pattern.test(text)) errors.push(`${file}: ${label}`);
 }
 if (errors.length) throw new Error('Publication audit failed (contents omitted):\n' + errors.join('\n'));
-const map = JSON.parse(readFileSync('lib/adapter.js.map', 'utf8'));
-assert(!map.sourceRoot);
-for (let i = 0; i < map.sources.length; i++) {
-  assert(/^\.\.\/src\/[^/]+\.ts$/.test(map.sources[i]), 'Unexpected source map path');
-  assert.equal(map.sourcesContent[i], readFileSync('lib/' + map.sources[i], 'utf8'));
+for (const [bundle, entry] of [['lib/adapter.js', 'src/index.ts'], ['lib/provider-row.js', 'src/provider-row.ts']]) {
+  const map = JSON.parse(readFileSync(bundle + '.map', 'utf8'));
+  assert(!map.sourceRoot);
+  for (let i = 0; i < map.sources.length; i++) {
+    assert(/^\.\.\/src\/[^/]+\.ts$/.test(map.sources[i]), 'Unexpected source map path');
+    assert.equal(map.sourcesContent[i], readFileSync('lib/' + map.sources[i], 'utf8'));
+  }
+  // Each bundle's recorded hash must match its own bytes.
+  const hash = createHash('sha256').update(readFileSync(bundle)).digest('hex');
+  assert(readFileSync('lib/index.js', 'utf8').includes(hash), `Recorded hash for ${bundle} is stale`);
 }
-const hash = createHash('sha256').update(readFileSync('lib/adapter.js')).digest('hex');
-assert(readFileSync('lib/index.js', 'utf8').includes(hash));
-console.log(`Public index audited: ${files.length} files; source maps and adapter hash match`);
+console.log(`Public index audited: ${files.length} files; source maps and bundle hashes match`);

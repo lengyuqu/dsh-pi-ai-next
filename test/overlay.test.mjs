@@ -12,15 +12,15 @@ const { parse } = createRequire(resolve(process.env.DSH_INSTALL_DIR, 'package.js
 const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('package.json', root)));
 
-test('overlay pins private SDK 1.9.1 and shares DSH adapter identity', () => {
-  assert.equal(overlay.sdkVersion, '1.9.1');
-  assert.equal(manifest.dependencies['pi-ai-sdk-next'], 'npm:@earendil-works/pi-ai@1.9.1');
+test('overlay pins private SDK 1.10.0 and shares DSH adapter identity', () => {
+  assert.equal(overlay.sdkVersion, '1.10.0');
+  assert.equal(manifest.dependencies['pi-ai-sdk-next'], 'npm:@earendil-works/pi-ai@1.10.0');
   assert.equal(manifest.dependencies['@earendil-works/pi-ai'], undefined);
   const sdk = JSON.parse(readFileSync(new URL('node_modules/pi-ai-sdk-next/package.json', root)));
-  assert.equal(sdk.version, '1.9.1');
+  assert.equal(sdk.version, '1.10.0');
   assert(overlay.PiAiAdapter.prototype instanceof LlmAdapter);
   const hostSdk = JSON.parse(readFileSync(resolve(process.env.DSH_INSTALL_DIR, '../../@earendil-works/pi-ai/package.json')));
-  assert.equal(hostSdk.version, '1.3.0', 'built-in SDK must remain untouched');
+  assert.equal(hostSdk.version, '1.9.0', 'built-in SDK must remain untouched');
 });
 
 test('overlay keeps the original row id, namespace and plugin contract', () => {
@@ -35,7 +35,7 @@ test('overlay keeps the original row id, namespace and plugin contract', () => {
   assert.match(built, /from ["']pi-ai-sdk-next\//);
   assert.doesNotMatch(built, /from ["']@earendil-works\/pi-ai/);
   assert(!/^\s*(config|disabled):/m.test(patch));
-  assert.equal(manifest.engines.dsh, '0.2.2-rc.5');
+  assert.equal(manifest.engines.dsh, '^0.3.0-rc.1');
 });
 
 test('actual Host patch composition and Loader choose one overlay entry and roll back to base', async () => {
@@ -45,7 +45,9 @@ test('actual Host patch composition and Loader choose one overlay entry and roll
   const user = [{ id: 'llm-pi-ai', config }];
   const warn = (...args) => assert.fail('Unexpected patch warning: ' + args.join(' '));
   for (const enabled of [true, false]) {
-    const composed = applyEntryPatches(applyEntryPatches(base, enabled ? bundle : [], warn), user, warn);
+    // 0.3 returns `{ data, index }` from applyEntryPatches and takes the entry list itself in update().
+    const { data: bundled } = applyEntryPatches(base, enabled ? bundle : [], warn);
+    const { data: composed } = applyEntryPatches(bundled, user, warn);
     const selected = [];
     await EntryGroup.prototype.update.call({
       data: [], create: async entry => { selected.push(entry); },

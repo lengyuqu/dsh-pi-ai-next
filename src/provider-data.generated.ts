@@ -1,10 +1,4 @@
-/** Upstream-generated snapshot, manually reviewed for SDK 1.9.1 in this overlay.
- * No generator is shipped here; review providers/all metadata when upgrading.
- *
- * `google-ai-ultra` is a catalog key without a `builtinProviders()` entry: pi-ai
- * expects each application to register its own Google OAuth client, so this
- * overlay records the endpoint for a hand-declared route and adds no OAuth store.
- */
+/** Generated from the installed pi-ai catalog. Run pnpm gen-provider-data; do not edit. */
 
 import type { BuiltinProvider } from '@earendil-works/pi-ai/providers/all'
 import type { LlmConfigurableProvider } from '@deepseek-ai/dsh-llm'
@@ -25,7 +19,6 @@ export const PROVIDER_DATA: Record<BuiltinProvider, ProviderData> & Partial<Reco
   'fireworks': { env: ['FIREWORKS_API_KEY'], defaultBaseURL: 'https://api.fireworks.ai/inference' },
   'github-copilot': { env: ['COPILOT_GITHUB_TOKEN'], defaultBaseURL: 'https://api.individual.githubcopilot.com' },
   'google': { env: ['GEMINI_API_KEY'], defaultBaseURL: 'https://generativelanguage.googleapis.com/v1beta' },
-  'google-ai-ultra': { env: [], defaultBaseURL: 'https://generativelanguage.googleapis.com/v1beta' },
   'google-vertex': { env: ['GOOGLE_CLOUD_API_KEY', 'GOOGLE_APPLICATION_CREDENTIALS', 'GOOGLE_CLOUD_PROJECT', 'GCLOUD_PROJECT', 'GOOGLE_CLOUD_LOCATION'], baseURLEnv: ['GOOGLE_CLOUD_PROJECT', 'GCLOUD_PROJECT', 'GOOGLE_CLOUD_LOCATION'] },
   'groq': { env: ['GROQ_API_KEY'], defaultBaseURL: 'https://api.groq.com/openai/v1' },
   'huggingface': { env: ['HF_TOKEN'], defaultBaseURL: 'https://router.huggingface.co/v1' },
@@ -57,4 +50,5 @@ export const PROVIDER_DATA: Record<BuiltinProvider, ProviderData> & Partial<Reco
   'xiaomi-token-plan-sgp': { env: ['XIAOMI_TOKEN_PLAN_SGP_API_KEY'], defaultBaseURL: 'https://token-plan-sgp.xiaomimimo.com/v1' },
   'zai': { env: ['ZAI_API_KEY'], defaultBaseURL: 'https://api.z.ai/api/coding/paas/v4' },
   'zai-coding-cn': { env: ['ZAI_CODING_CN_API_KEY'], defaultBaseURL: 'https://open.bigmodel.cn/api/coding/paas/v4' },
+  'google-ai-ultra': { env: [], defaultBaseURL: 'https://generativelanguage.googleapis.com/v1beta' },
 }

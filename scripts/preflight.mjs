@@ -30,4 +30,4 @@ if (defaultConfig && profiles.has(defaultConfig.provider)) {
   if (!model) throw new Error('Configured default model is missing from the new catalog');
   console.log(`Default model verified: ${defaultConfig.provider}/${defaultConfig.model}`);
 }
-console.log(`Preflight passed: ${profiles.size} existing provider routes are serviceable with SDK 1.9.1`);
+console.log(`Preflight passed: ${profiles.size} existing provider routes are serviceable with SDK 1.10.0`);

@@ -1,10 +1,10 @@
 autoInstallPeers: false
 verifyDepsBeforeRun: false
-# pnpm 11 rejects lockfile entries published less than 24h ago. pi-ai 1.9.1 was
-# released 2026-12-10, so these exact pinned versions need an explicit exception;
-# the entries stay pinned by version and integrity in pnpm-lock.yaml. Drop the
-# list once the three packages are older than the default window.
+# pnpm 11 rejects lockfile entries published less than 24h ago. These exact
+# pinned versions need an explicit exception while they are still fresh; the
+# entries stay pinned by version and integrity in pnpm-lock.yaml. Drop the list
+# once the packages are older than the default window.
 minimumReleaseAgeExclude:
-  - '@earendil-works/pi-ai@1.9.1'
-  - '@earendil-works/pi-schema@1.9.1'
-  - '@earendil-works/pi-telemetry@1.9.1'
+  - '@earendil-works/pi-ai@1.10.0'
+  - '@earendil-works/pi-schema@1.10.0'
+  - '@earendil-works/pi-telemetry@1.10.0'

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0 — 2026-12-14
+
+Adapt the overlay to DeepSeek Harness 0.3.0-rc.1 and move the isolated SDK to pi-ai 1.10.0. The host's built-in SDK 1.9.0 is still untouched.
+
+The host adapter changed enough that this is a source rebase, not a version bump: `upstream/` is now the 0.3.0-rc.1 snapshot and `src/` re-applies this overlay's two deliberate changes on top of it.
+
+- **Rebase onto the 0.3.0-rc.1 adapter.** Three new upstream modules are adopted: `registry.ts` (the `piAiProviders` service), `provider-row.ts` (a standalone `llm-pi-ai/provider` row so a composition layer can add one route without restating the whole `providers` dict), and `image-policy.ts` (per-model image resize budgets). The overlay now builds and exports both entries: `lib/index.js` and `lib/provider-row.js`.
+- **Drop `config-editor-compat.ts`.** 0.3.0-rc.1's ConfigEditor resolves the row to save with `findLast()`, so the duplicate-row save bug this bridge worked around is fixed upstream. The bridge and its 11 tests are removed; the host's own save path is used unchanged.
+- **Keep full-history Anthropic replay.** pi-ai 1.8.0 turned server-side message threads on for `api.anthropic.com`, and 0.3.0-rc.1 makes `supportsMessageThreads` configurable. This overlay still forces it off for every Anthropic route and does not offer the switch, so a catalog entry or profile cannot opt back into sending only the messages after the last reply.
+- **Follow the `INVALID_TOOL_ARGUMENTS` split.** Invalid completed tool arguments no longer fail as `MALFORMED_RESPONSE`; the offline test asserts the new code.
+- **Follow the 0.3 patch API.** `applyEntryPatches` now returns `{ data, index }` and `EntryGroup.update` takes the entry list, so the Host-composition test drives those signatures.
+- **Cordis 4.2.** `FiberState` is no longer exported; the registry compares `fiber.state` against `2` (ACTIVE), as the Host's own build does.
+- SDK 1.10.0 adds `AnthropicMessagesSettings.claudeCodeToolNames` and `anthropicMessagesStreams()`; no request defaults changed between 1.9.1 and 1.10.0.
+- Version and requirements: `0.3.0`, `engines.dsh: "^0.3.0-rc.1"`, `engines.node: ">=24.22.3"` (0.2.3-alpha.1 raised the Node floor), and every `@deepseek-ai/dsh-*` peer to `0.3.0-rc.1`.
+- 24 offline tests pass; `scripts/preflight.mjs` reports all 5 routes of a real desktop profile as serviceable.
+
 ## 0.2.0 — 2026-12-11
 
 Upgrade the isolated SDK from pi-ai 1.7.0 to 1.9.1 and prepare the package for the Open Plugin Market. The host's built-in SDK 1.3.0 is still untouched.

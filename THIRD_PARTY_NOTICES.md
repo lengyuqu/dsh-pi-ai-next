@@ -1,14 +1,14 @@
 # Third-party notices
 
 This community overlay derives its adapter source from DeepSeek Harness,
-`@deepseek-ai/dsh-llm-pi-ai@0.2.2-rc.5`, whose installed manifest declares MIT.
+`@deepseek-ai/dsh-llm-pi-ai@0.3.0-rc.1`, whose installed manifest declares MIT.
 Upstream: https://github.com/deepseek-ai/deepseek-harness
 Upstream license: https://github.com/deepseek-ai/deepseek-harness/blob/main/LICENSE
 Copyright (c) 2026 DeepSeek. Existing source comments are retained.
 
-The scoped configuration-save bridge also adapts the transaction logic of
-`@deepseek-ai/dsh-config-editor@0.2.2-rc.5` (MIT, Copyright (c) 2026 DeepSeek),
-from `packages/boot/config-editor/src/index.ts` in the same upstream project.
+Up to 0.2.0 this package also carried a scoped configuration-save bridge adapted
+from `@deepseek-ai/dsh-config-editor@0.2.2-rc.5`; 0.3.0-rc.1 fixed that save path
+upstream, so the bridge is removed and no config-editor source remains.
 `yaml` (ISC) and `js-yaml` (MIT) remain external dependencies with their own notices.
 
 Overlay modifications: Copyright (c) 2026 lengyuqu, also MIT licensed.
@@ -16,7 +16,7 @@ The upstream source snapshot and package metadata are preserved in upstream/.
 This is a derivative adapter, not an independent rewrite or an official DeepSeek release.
 
 The pi-ai SDK remains an external dependency, not bundled into the adapter JS.
-`@earendil-works/pi-ai@1.9.1` is MIT licensed; author Mario Zechner.
+`@earendil-works/pi-ai@1.10.0` is MIT licensed; author Mario Zechner.
 Upstream: https://github.com/earendil-works/pi
 Its dependencies retain their respective distributed licenses.
 

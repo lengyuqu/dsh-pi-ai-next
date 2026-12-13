@@ -1,4 +1,4 @@
-// Entirely offline: real PiAiAdapter -> pi-ai 1.9.1 -> loopback HTTP fixtures.
+// Entirely offline: real PiAiAdapter -> pi-ai 1.10.0 -> loopback HTTP fixtures.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
@@ -191,11 +191,17 @@ test('adapter preserves streamed tool id/name, final arguments, and tool finish'
 });
 
 test('malformed completed tool arguments fail, but length-limited tool output preserves max-tokens', async t => {
-  const ep = await endpoint(t, (req, res) => sse(res, toolChunks('{"query":', req.body.messages[0].content === 'length' ? 'length' : 'tool_calls')));
-  await assert.rejects(collect(adapter(ep.url).stream({ ...baseOptions, tools })), { code: 'MALFORMED_RESPONSE' });
-  const chunks = await collect(adapter(ep.url).stream({ ...baseOptions, tools,
-    messages: [{ role: 'user', content: [{ type: 'text', text: 'length' }] }] }));
-  assert.equal(finish(chunks).reason.kind, 'max-tokens');
+  // 0.2.3-alpha.2 split invalid completed tool arguments out of MALFORMED_RESPONSE,
+  // so the default retry policy now retries them.
+  await t.test('malformed arguments', async t => {
+    const ep = await endpoint(t, (_req, res) => sse(res, toolChunks('{"query":', 'tool_calls')));
+    await assert.rejects(collect(adapter(ep.url).stream({ ...baseOptions, tools })), { code: 'INVALID_TOOL_ARGUMENTS' });
+  });
+  await t.test('length-limited output', async t => {
+    const ep = await endpoint(t, (_req, res) => sse(res, toolChunks('{"query":', 'length')));
+    const chunks = await collect(adapter(ep.url).stream({ ...baseOptions, tools }));
+    assert.equal(finish(chunks).reason.kind, 'max-tokens');
+  });
 });
 
 test('HTTP failures retain classification and maxRetries=0 gives one wire attempt', async t => {

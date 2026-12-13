@@ -1,6 +1,11 @@
 # Loader selects the last inserted entry for an id. Keep the original id so
 # the user's config attaches to this entry and disabling the bundle restores base.
 # A non-insert patch's `name` is only a selector, NOT a module replacement.
+#
+# DSH 0.2.3-alpha.2 changed which package a bundle's row loads: a row a bundle
+# inserts now loads what an import of that bundle loads, when the bundle declares
+# the package under dependencies. This overlay therefore ships its own copy as a
+# dependency of this bundle, and the row below still resolves to it.
 - insert:
     - id: llm-pi-ai
       name: dsh-pi-ai-next
