@@ -77,20 +77,20 @@ git+https://github.com/lengyuqu/dsh-pi-ai-next.git#<40 位提交>&path:/
 宿主适配器本身改了很多，所以这次是把上游基线整体换到 0.3.0-rc.1，再把本插件自己的两处改动重新叠上去，不是简单改版本号。
 
 - 采用上游三个新模块：`registry.ts`（`piAiProviders` 服务）、`provider-row.ts`（独立的 `llm-pi-ai/provider` 行，组合层可以只加一条路由）、`image-policy.ts`（按模型的图片预算）。插件现在同时导出 `lib/index.js` 与 `lib/provider-row.js`。
-- 删除 `config-editor-compat.ts`。0.3.0-rc.1 的 ConfigEditor 已改用 `findLast()` 选行，重复行 ID 的保存 bug 上游已修复，桥接和它的 11 项测试一并移除。
+- 保留 `config-editor-compat.ts`。我原本以为 0.3.0-rc.1 用 `findLast()` 修好了重复行保存，实测并非如此：那个 `findLast` 只用于读取 override，`replaceConfig` 的写入层判断没变。宿主 `inherited()` 仍用 `composeEntries` 取**第一行**（内置适配器、配置为空），而 Loader 跑的是**最后一行**（本插件、含全部路由），两者不一致就会误报 `Configuration for "llm-pi-ai" is overridden by a home patch or command-line overlay`。桥接必须保留，并把它的 `entryListSchema` 换成 0.3.0 的 `parseEntryYaml`。
 - 继续强制 Anthropic 全历史回放。pi-ai 1.8.0 起 `api.anthropic.com` 默认启用服务端线程，0.3.0-rc.1 又把 `supportsMessageThreads` 变成可配置；本插件仍然对所有 Anthropic 路由强制关闭，且不提供这个开关。
 - 工具参数错误码跟随上游：无效的完整工具参数现在报 `INVALID_TOOL_ARGUMENTS`，不再是 `MALFORMED_RESPONSE`。
 - 跟随 0.3 的 patch API：`applyEntryPatches` 返回 `{ data, index }`，`EntryGroup.update` 直接接收条目列表。
 - Cordis 4.2 不再导出 `FiberState`，registry 改为与 `2`（ACTIVE）比较，和宿主自己的构建产物一致。
 - 版本与要求：`0.3.0`、`engines.dsh: "^0.3.0-rc.1"`、`engines.node: ">=24.22.3"`（0.2.3-alpha.1 抬高了 Node 下限），所有 `@deepseek-ai/dsh-*` peer 升到 `0.3.0-rc.1`。
-- 24 项离线测试全部通过；`scripts/preflight.mjs` 对真实 profile 的 5 条路由全部可服务。
+- 35 项离线测试全部通过；`scripts/preflight.mjs` 对真实 profile 的 5 条路由全部可服务。
 
 ### 0.2.0：SDK 升级到 1.9.1
 
 - 独立 SDK 由 1.7.0 升到 1.9.1；宿主内置的 1.3.0 仍不动。
 - 修复上游在 1.7.0 丢弃「只带签名」的 `reasoning_details` 增量的问题：1.9.1 会把该增量按 `text: ""` 解析并合并进同一条目，OpenRouter 一类上游的签名思考回放不再丢签名。
 - 目录新增 `google-ai-ultra` 端点记录与 `google-interactions` 协议。该协议需要应用自备 Google OAuth 客户端，本插件的配置形态无法表达，因此只让目录路由走它，手写路由仍按 4 个协议白名单拒绝。
-- 补齐 1.10 的 catalog/兼容类型检查，24 项离线测试全部通过。
+- 补齐 1.10 的 catalog/兼容类型检查，35 项离线测试全部通过。
 
 ### 配置保存兼容修复（0.1.3）
 
@@ -122,7 +122,7 @@ export DSH_INSTALL_DIR="$LOCALAPPDATA/Programs/DeepSeek Harness/resources/app.as
 pnpm test
 ```
 
-测试启动器按以下顺序定位桌面应用 Electron：`DSH_ELECTRON` → `DSH_NODE_EXECUTABLE` → 各平台默认安装位置（macOS 的 `/Applications`、Windows 的 `%LOCALAPPDATA%\Programs\DeepSeek Harness`）。24 项离线测试覆盖文本/推理、工具调用、usage、错误分类、取消与超时、Anthropic 签名回放，以及宿主行选择、配置保存和回滚。保存测试使用真实宿主 ConfigEditor、profile/YAML/文件锁与临时目录，仅以 fixture 替代运行中 Loader 的 reconcile；不访问个人配置。流协议测试只使用 loopback HTTP 和假凭据，不请求真实供应商。
+测试启动器按以下顺序定位桌面应用 Electron：`DSH_ELECTRON` → `DSH_NODE_EXECUTABLE` → 各平台默认安装位置（macOS 的 `/Applications`、Windows 的 `%LOCALAPPDATA%\Programs\DeepSeek Harness`）。35 项离线测试覆盖文本/推理、工具调用、usage、错误分类、取消与超时、Anthropic 签名回放，以及宿主行选择、配置保存和回滚。保存测试使用真实宿主 ConfigEditor、profile/YAML/文件锁与临时目录，仅以 fixture 替代运行中 Loader 的 reconcile；不访问个人配置。流协议测试只使用 loopback HTTP 和假凭据，不请求真实供应商。
 
 可选配置预检需要额外设置 `DSH_PROFILE_DIR` 为自己的 profile 目录：
 

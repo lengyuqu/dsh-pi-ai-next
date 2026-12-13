@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1 — 2026-12-14
+
+Fix the configuration-save regression in 0.3.0. That release removed `config-editor-compat.ts` on the assumption that DSH 0.3.0-rc.1 had fixed the duplicate-row save path; it had not, so saving model settings failed with `Configuration for "llm-pi-ai" is overridden by a home patch or command-line overlay`.
+
+- Restore the bridge and its 11 regression tests. The Host's `inherited()` resolves the first row for an id through `composeEntries` (the built-in adapter, with no providers), while the Loader runs the last row (this plugin, with every configured route); the bridge keeps the save path consistent with what actually runs.
+- Replace the removed `entryListSchema` with 0.3.0's `parseEntryYaml`, which is its public replacement and still reports positions for a malformed write.
+- Test-side follow-ups for 0.3.0: `readProfilePatches` needs `overlayPaths`, command-line overlays load from file paths rather than inline objects, and the fixture redirects the ConfigEditor's internal reconcile to its own.
+- 35 offline tests pass (24 adapter tests plus 11 save tests).
+
 ## 0.3.0 — 2026-12-14
 
 Adapt the overlay to DeepSeek Harness 0.3.0-rc.1 and move the isolated SDK to pi-ai 1.10.0. The host's built-in SDK 1.9.0 is still untouched.
@@ -7,7 +16,7 @@ Adapt the overlay to DeepSeek Harness 0.3.0-rc.1 and move the isolated SDK to pi
 The host adapter changed enough that this is a source rebase, not a version bump: `upstream/` is now the 0.3.0-rc.1 snapshot and `src/` re-applies this overlay's two deliberate changes on top of it.
 
 - **Rebase onto the 0.3.0-rc.1 adapter.** Three new upstream modules are adopted: `registry.ts` (the `piAiProviders` service), `provider-row.ts` (a standalone `llm-pi-ai/provider` row so a composition layer can add one route without restating the whole `providers` dict), and `image-policy.ts` (per-model image resize budgets). The overlay now builds and exports both entries: `lib/index.js` and `lib/provider-row.js`.
-- **Drop `config-editor-compat.ts`.** 0.3.0-rc.1's ConfigEditor resolves the row to save with `findLast()`, so the duplicate-row save bug this bridge worked around is fixed upstream. The bridge and its 11 tests are removed; the host's own save path is used unchanged.
+- **Keep `config-editor-compat.ts`.** An earlier draft dropped it on the assumption that 0.3.0-rc.1 fixed the duplicate-row save path. It did not: the `findLast()` call only reads an override, and `replaceConfig`'s layer check is unchanged. The Host's `inherited()` still resolves the *first* row for an id (the built-in adapter, empty config) through `composeEntries`, while the Loader runs the *last* (this plugin, with every configured route), so saving still fails with `Configuration for "llm-pi-ai" is overridden by a home patch or command-line overlay`. The bridge stays; its `entryListSchema` is replaced by 0.3.0's `parseEntryYaml`, and all 11 save tests pass again.
 - **Keep full-history Anthropic replay.** pi-ai 1.8.0 turned server-side message threads on for `api.anthropic.com`, and 0.3.0-rc.1 makes `supportsMessageThreads` configurable. This overlay still forces it off for every Anthropic route and does not offer the switch, so a catalog entry or profile cannot opt back into sending only the messages after the last reply.
 - **Follow the `INVALID_TOOL_ARGUMENTS` split.** Invalid completed tool arguments no longer fail as `MALFORMED_RESPONSE`; the offline test asserts the new code.
 - **Follow the 0.3 patch API.** `applyEntryPatches` now returns `{ data, index }` and `EntryGroup.update` takes the entry list, so the Host-composition test drives those signatures.

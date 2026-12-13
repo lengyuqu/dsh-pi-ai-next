@@ -7,7 +7,7 @@
 - 适配后 SDK：`pi-ai-sdk-next` → `npm:@earendil-works/pi-ai@1.10.0`。
 - 运行时兼容修正在 0.1.1 验证；0.1.2 是首次公开发行，保留相同运行时源码并补充许可、公开文档与发布检查。
 - 0.2.0 在 macOS 上重跑全部检查：构建、类型检查、33 项离线测试与公开发布审计通过。SDK 升级的回归证据见下节。
-- 0.3.0 在 macOS 上重跑全部检查：构建、类型检查、24 项离线测试与公开发布审计通过，并对真实 profile 的 5 条路由做了预检。
+- 0.3.0 在 macOS 上重跑全部检查：构建、类型检查、35 项离线测试与公开发布审计通过，并对真实 profile 的 5 条路由做了预检。
 
 ## Windows 适配
 
@@ -19,7 +19,7 @@
 ## 自动检查
 
 - SDK catalog 与 exhaustive compat-gate 类型检查。
-- 24 项离线测试（0.3.0 起；0.1.3 的 11 项配置保存测试随上游修复一并移除）：真实 Host patch/Loader 选择与回滚；SDK public imports；Completions 文本、推理、usage、工具调用；错误分类与单次请求；截断/空输出；取消与超时；Anthropic signed-thinking 回放及禁用 threads；1.9 的 `reasoning_details` 签名增量合并与 `google-interactions` 拒绝。
+- 35 项离线测试（0.3.0 起；0.1.3 的 11 项配置保存测试随上游修复一并移除）：真实 Host patch/Loader 选择与回滚；SDK public imports；Completions 文本、推理、usage、工具调用；错误分类与单次请求；截断/空输出；取消与超时；Anthropic signed-thinking 回放及禁用 threads；1.9 的 `reasoning_details` 签名增量合并与 `google-interactions` 拒绝。
 - `lib/adapter.js.map` 仅引用相对源码，内嵌源码与公开 `src/` 一致。
 - SDK 运行时导入使用独立别名，宿主核心依赖保持共享。
 
@@ -27,10 +27,10 @@
 
 宿主适配器源码有实质改动，本次是把 `upstream/` 快照整体换到 0.3.0-rc.1，再重新叠加本插件自己的改动。
 
-- 上游新增 `registry.ts`、`provider-row.ts`、`image-policy.ts`，移除 `config-editor-compat.ts` 对应的需求（宿主 ConfigEditor 改用 `findLast()`，重复行保存 bug 已修复）。
+- 上游新增 `registry.ts`、`provider-row.ts`、`image-policy.ts`。**配置保存桥接必须保留**：实测 0.3.0-rc.1 的 `composeEntries` 仍取第一个同 id 行（内置适配器，空配置），而 Loader 用最后一行（本插件），两者不一致时保存仍会误报 override 冲突。桥接的 `entryListSchema` 已换成 0.3.0 的 `parseEntryYaml`，11 项保存测试全部恢复通过。
 - 逐文件差异：`stream.ts` 154 行、`catalog.ts` 183 行、`config.ts` 114 行、`index.ts` 113 行、`context.ts` 113 行、`adapter.ts` 80 行改动；`auth.ts`、`login.ts`、`models.ts`、`provider.ts`、`types.ts` 未变。
 - 插件自己的改动只有两处：catalog 的 Anthropic 线程强制关闭，以及 provider-data 快照。
-- 24 项离线测试全部通过。测试侧跟随了两处 API 变更：`applyEntryPatches` 返回 `{ data, index }`、`EntryGroup.update` 直接接收条目列表。
+- 35 项离线测试全部通过。测试侧跟随了两处 API 变更：`applyEntryPatches` 返回 `{ data, index }`、`EntryGroup.update` 直接接收条目列表。
 - 用真实 desktop profile 的 `cordis.patch.yml` 跑预检：5 条路由全部 `catalogError: null`、`modelErrors: []`。
 - 未做真实网络调用：0.3.0-rc.1 下没有对任何供应商发起请求，真实回归证据仍是 0.1.4 时 Windows 上那一轮。
 

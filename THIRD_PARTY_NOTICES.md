@@ -6,9 +6,11 @@ Upstream: https://github.com/deepseek-ai/deepseek-harness
 Upstream license: https://github.com/deepseek-ai/deepseek-harness/blob/main/LICENSE
 Copyright (c) 2026 DeepSeek. Existing source comments are retained.
 
-Up to 0.2.0 this package also carried a scoped configuration-save bridge adapted
-from `@deepseek-ai/dsh-config-editor@0.2.2-rc.5`; 0.3.0-rc.1 fixed that save path
-upstream, so the bridge is removed and no config-editor source remains.
+The scoped configuration-save bridge also adapts the transaction logic of
+`@deepseek-ai/dsh-config-editor@0.3.0-rc.1` (MIT, Copyright (c) 2026 DeepSeek).
+0.3.0-rc.1 did not fix the duplicate-row save path: its `composeEntries` still
+resolves the first row for an id while the Loader runs the last, so the bridge
+remains necessary.
 `yaml` (ISC) and `js-yaml` (MIT) remain external dependencies with their own notices.
 
 Overlay modifications: Copyright (c) 2026 lengyuqu, also MIT licensed.

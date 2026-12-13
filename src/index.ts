@@ -88,6 +88,7 @@ import type { AdapterRegistrationHandle, DirectoryRegistrationHandle, LlmConfigu
 import type {} from '@deepseek-ai/dsh-fs'
 import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
 import { PiAiAdapter } from './adapter.ts'
+import { installConfigEditorCompat } from './config-editor-compat.ts'
 import { authContextFrom, credentialStoreFrom } from './auth.ts'
 import { catalogProvider, catalogProviderIds } from './catalog.ts'
 import { assertServiceable, Config, resolveProfiles } from './config.ts'
@@ -205,6 +206,10 @@ function directoryEntries(
 
 /** Register one generic pi-ai adapter for the routes of its dict and of the provider rows. */
 export function apply(ctx: Context, config: Config): void {
+  // Loader picks the last row for an id, but the Host's ConfigEditor composes the
+  // first one when it resolves the layer to write. Keep the save path consistent
+  // with what actually runs; remove once the Host supports replacement entries.
+  ctx.inject(['configEditor'], child => { installConfigEditorCompat(child) })
   ctx.inject(['settings'], (child) => { child.effect(() => child.settings.configure({ auto: false }, ctx.fiber)) })
   const settingsNs = ctx.fiber.entry?.options.id ?? NS
   let lastRaw: ReturnType<Config['providers']['get']> | undefined
