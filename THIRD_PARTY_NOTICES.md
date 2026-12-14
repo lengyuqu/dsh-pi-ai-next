@@ -1,13 +1,13 @@
 # Third-party notices
 
 This community overlay derives its adapter source from DeepSeek Harness,
-`@deepseek-ai/dsh-llm-pi-ai@0.3.0-rc.1`, whose installed manifest declares MIT.
+`@deepseek-ai/dsh-llm-pi-ai@0.3.0-rc.2`, whose installed manifest declares MIT.
 Upstream: https://github.com/deepseek-ai/deepseek-harness
 Upstream license: https://github.com/deepseek-ai/deepseek-harness/blob/main/LICENSE
 Copyright (c) 2026 DeepSeek. Existing source comments are retained.
 
 The scoped configuration-save bridge also adapts the transaction logic of
-`@deepseek-ai/dsh-config-editor@0.3.0-rc.1` (MIT, Copyright (c) 2026 DeepSeek).
+`@deepseek-ai/dsh-config-editor@0.3.0-rc.2` (MIT, Copyright (c) 2026 DeepSeek).
 0.3.0-rc.1 did not fix the duplicate-row save path: its `composeEntries` still
 resolves the first row for an id while the Loader runs the last, so the bridge
 remains necessary.

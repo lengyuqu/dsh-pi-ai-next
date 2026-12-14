@@ -1,7 +1,7 @@
 # Upstream provenance
 
 This project is a derivative of **DeepSeek Harness**'s built-in
-`@deepseek-ai/dsh-llm-pi-ai` adapter, **0.3.0-rc.1**.
+`@deepseek-ai/dsh-llm-pi-ai` adapter, **0.3.0-rc.2**.
 
 - Project: https://github.com/deepseek-ai/deepseek-harness
 - Package source directory: `packages/llm/llm-pi-ai`

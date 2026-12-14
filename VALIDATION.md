@@ -2,7 +2,7 @@
 
 ## 已验证环境
 
-- macOS DSH desktop **0.3.0-rc.1**，内置 pi-ai SDK 1.9.0。
+- macOS DSH desktop **0.3.0-rc.2**，内置 pi-ai SDK 1.9.0。
 - Windows 11（x64）DSH desktop **0.2.2-rc.5**（0.1.4 时验证）：构建、类型检查、离线测试与公开发布审计全部通过。
 - 适配后 SDK：`pi-ai-sdk-next` → `npm:@earendil-works/pi-ai@1.10.0`。
 - 运行时兼容修正在 0.1.1 验证；0.1.2 是首次公开发行，保留相同运行时源码并补充许可、公开文档与发布检查。
@@ -22,6 +22,12 @@
 - 35 项离线测试（0.3.0 起；0.1.3 的 11 项配置保存测试随上游修复一并移除）：真实 Host patch/Loader 选择与回滚；SDK public imports；Completions 文本、推理、usage、工具调用；错误分类与单次请求；截断/空输出；取消与超时；Anthropic signed-thinking 回放及禁用 threads；1.9 的 `reasoning_details` 签名增量合并与 `google-interactions` 拒绝。
 - `lib/adapter.js.map` 仅引用相对源码，内嵌源码与公开 `src/` 一致。
 - SDK 运行时导入使用独立别名，宿主核心依赖保持共享。
+
+## DSH 0.3.0-rc.1 → 0.3.0-rc.2
+
+- 宿主适配器源码只有一行变化，且是文档链接（`catalog.ts` 里 `notes/implemented/…` → `notes/archived/…`）。没有代码、API 或目录数据改动，宿主仍内置 pi-ai 1.9.0。
+- 35 项离线测试在 rc.2 宿主下全部通过；对真实 profile 的预检全部可服务。
+- `engines.dsh` 保持 `^0.3.0-rc.1`，同时覆盖 rc.1 与 rc.2。
 
 ## DSH 0.2.2-rc.5 → 0.3.0-rc.1 适配
 

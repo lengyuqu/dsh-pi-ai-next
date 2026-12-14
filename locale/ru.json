@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Оверлей SDK pi-ai",
-    "description": "Запускает адаптер llm-pi-ai на изолированном pi-ai SDK 1.10.0 в DeepSeek Harness 0.3.0-rc.1, не затрагивая встроенный SDK 1.9.0 и другие плагины."
+    "description": "Запускает адаптер llm-pi-ai на изолированном pi-ai SDK 1.10.0 в DeepSeek Harness 0.3.0-rc.2, не затрагивая встроенный SDK 1.9.0 и другие плагины."
   }
 }

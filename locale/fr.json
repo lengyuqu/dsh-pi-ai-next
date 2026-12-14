@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Superposition du SDK pi-ai",
-    "description": "Fait tourner l'adaptateur llm-pi-ai avec un SDK pi-ai 1.10.0 isolé dans DeepSeek Harness 0.3.0-rc.1, sans toucher au SDK intégré 1.9.0 ni aux autres extensions."
+    "description": "Fait tourner l'adaptateur llm-pi-ai avec un SDK pi-ai 1.10.0 isolé dans DeepSeek Harness 0.3.0-rc.2, sans toucher au SDK intégré 1.9.0 ni aux autres extensions."
   }
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.3 — 2026-12-14
+
+Adapt to DSH 0.3.0-rc.2.
+
+The 0.3.0-rc.2 host adapter differs from 0.3.0-rc.1 in exactly one line, and it is a documentation link (`notes/implemented/…` → `notes/archived/…` in `catalog.ts`). No code, API, or catalog data changed, and the host still ships pi-ai 1.9.0, so the runtime behaviour is identical.
+
+- Refresh `upstream/` to the 0.3.0-rc.2 snapshot and its `SHA256SUMS`.
+- Raise every `@deepseek-ai/dsh-*` peer to `0.3.0-rc.2`. `engines.dsh` stays `^0.3.0-rc.1`, which already covers rc.2 and keeps rc.1 installs working.
+- 35 offline tests pass against the rc.2 host, and preflight reports every configured route of a real profile as serviceable.
+
 ## 0.3.2 — 2026-12-14
 
 Fix the configuration-save bridge on DSH 0.3.0-rc.1, which failed with `cannot get property "root" without inject`.
