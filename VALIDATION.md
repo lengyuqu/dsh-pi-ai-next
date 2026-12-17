@@ -23,6 +23,13 @@
 - `lib/adapter.js.map` 仅引用相对源码，内嵌源码与公开 `src/` 一致。
 - SDK 运行时导入使用独立别名，宿主核心依赖保持共享。
 
+## 更新检测（0.3.5）
+
+- 宿主 `pluginManager.listVersions()` 对 Git 安装的包直接拒绝，因此改为读取 GitHub Releases API 的最新 Release 并与当前版本比较。
+- 6 项离线测试覆盖：版本解析与 SemVer 优先级（含预发布、build 元数据、数字标识符排序）、Release 载荷解析、无 Release 时的 404、HTTP 500、畸形 tag、网络异常、超大响应体拒绝。
+- 测试中的 Release 接口是 loopback fixture，**不访问 GitHub**；真实调用在本地验证时确认能正确识别当前版本已是最新。
+- 请求边界：10 秒超时、`redirect: 'error'`、响应体上限 256 KiB、固定 API 地址，失败一律转成 `error` 字段而非抛异常。
+
 ## DSH 0.3.0-rc.2 → 0.3.0-rc.3
 
 - 宿主适配器 19 个源文件与 rc.2 **逐字节相同**，宿主仍内置 pi-ai 1.9.0；升级指南也没有 rc.3 段落，说明无破坏性变更。

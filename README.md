@@ -35,7 +35,7 @@ git+https://github.com/lengyuqu/dsh-pi-ai-next.git#<40 位提交>&path:/
 2. 从 [Releases](https://github.com/lengyuqu/dsh-pi-ai-next/releases) 下载插件安装包，或在 DSH 插件管理器中使用以下地址安装。建议先安装但保持禁用：
 
    ```text
-   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.3.4/dsh-pi-ai-next-0.3.4.tgz
+   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.3.5/dsh-pi-ai-next-0.3.5.tgz
    ```
 
 3. 检查 profile 的 `cordis.patch.yml`：如果 `llm-pi-ai` 行含有旧模块名的 `name` 条件，**只移除该条件，保留 id、config 和全部模型参数**。
@@ -71,6 +71,16 @@ git+https://github.com/lengyuqu/dsh-pi-ai-next.git#<40 位提交>&path:/
 - 同步 Qwen Token Plan 路线的目录端点与认证环境变量。
 - 新版 SDK 目录有模型增删（1.9.0 → 1.10.0）。启用前检查原模型 ID，旧 ID 不保证仍在目录中。
 - Codex Responses 的上游 reasoning 默认值、输出上限、developer 指令布局等变化未单独回退；OAuth/SSE/WebSocket 仍需要使用者真实验证。
+
+### 0.3.5：新增自动检测更新
+
+宿主自带的 `pluginManager.listVersions()` 对 Git 安装的包直接拒绝（`"${name} is installed from Git, which lists no versions"`），而本插件正是固定提交安装，所以不能依赖它。改为读取仓库最新 Release 并与当前版本比较。
+
+- 新增 `pi_ai_next_update_check` 工具：报告当前版本、最新版本、是否有更新，以及 Release 页面。**只读**，不下载也不安装。
+- 请求有边界：10 秒超时、禁止重定向、响应体上限 256 KiB、固定 `api.github.com` 地址。任何失败都转成可读的 `error` 字段而不是抛异常，离线时也能给出可用回答。
+- SemVer 比较支持预发布与 build 元数据，`0.3.4-rc.2` 正确排在 `0.3.4` 之前。
+- 版本号通过 esbuild `define` 注入运行时，工具报告的是构建时的版本，而不是调用时读文件。
+- 新增 6 项离线测试（共 41 项），Release 接口用 loopback fixture，测试不访问 GitHub。
 
 ### 0.3.4：适配 DSH 0.3.0-rc.3
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.5 — 2026-12-17
+
+Add a read-only update check.
+
+The Host's `pluginManager.listVersions()` cannot help here: it refuses Git-installed packages outright (`"<name> is installed from Git, which lists no versions"`), and this bundle is installed from a pinned GitHub commit. Detection therefore reads the repository's newest published release and compares it with the version this copy runs.
+
+- New `pi_ai_next_update_check` tool. It reports the running version, the newest release, and whether an upgrade exists, plus the release page. It never downloads or installs anything.
+- Release lookup is bounded: 10 s timeout, `redirect: 'error'`, a 256 KiB body cap, and a pinned `api.github.com` URL. Every failure becomes a reported `error` rather than a thrown exception, so a model asking during an offline session still gets a usable answer.
+- SemVer comparison handles prereleases and build metadata, so `0.3.4-rc.2` correctly ranks below `0.3.4`.
+- The bundle version reaches runtime code through an esbuild `define`, so the tool reports the version it was built from rather than reading a file at call time.
+- 6 new offline tests (41 total) cover parsing, precedence, the release payload, missing releases, and transport failures. The release endpoint is a loopback fixture; no test contacts GitHub.
+
 ## 0.3.4 — 2026-12-17
 
 Adapt to DSH 0.3.0-rc.3.

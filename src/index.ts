@@ -98,6 +98,7 @@ import type { StoredModelDiscoveryProfile } from './discovery.ts'
 import { registerPiAiFlows } from './login.ts'
 import { providerDefaultsOf } from './provider-data.ts'
 import { PiAiProviderRegistry, routesInEffect } from './registry.ts'
+import { BUNDLE_VERSION, registerUpdateTool } from './update-tool.ts'
 import type { PiAiRowRoutes } from './registry.ts'
 import type { PiAiRequestHeaderContext } from './types.ts'
 
@@ -119,6 +120,8 @@ export type {
 } from './config.ts'
 export type { PiAiProviderRegistration, PiAiProviders } from './registry.ts'
 export { supportedProtocols } from './provider.ts'
+export { BUNDLE_VERSION, formatUpdateReport, registerUpdateTool, UPDATE_TOOL_NAME } from './update-tool.ts'
+export { checkForUpdate, compareVersions, parseReleaseVersion, RELEASE_REPOSITORY } from './update-check.ts'
 
 export const name = 'llm-pi-ai'
 export const inject = ['llm']
@@ -408,6 +411,9 @@ export function apply(ctx: Context, config: Config): void {
       ctx.logger.error(error)
     }
   })
+
+  // Read-only update detection, offered as a tool while this row runs.
+  registerUpdateTool(ctx, BUNDLE_VERSION)
 
   // Provides `ctx.piAiProviders` for as long as this row runs.
   new PiAiProviderRegistry(ctx, (next) => {
