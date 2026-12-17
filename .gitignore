@@ -11,3 +11,6 @@
 .DS_Store
 /coverage/
 /.cache/
+
+# Local agent memory and state; never published.
+/.deepseek-harness/

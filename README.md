@@ -172,4 +172,12 @@ pnpm --config.ignore-scripts=true pack --pack-destination artifacts
 
 采用 [MIT License](LICENSE)。上游来自 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)，版权声明保留；[pi-ai](https://github.com/earendil-works/pi) 也是 MIT 许可。详见 [第三方声明](THIRD_PARTY_NOTICES.md) 与 [验证范围](VALIDATION.md)。
 
-`private: true` 仅防止意外发布到 npm，不限制 GitHub 源码开放；安装包通过 GitHub Releases 提供。
+## 分发方式
+
+本项目**不发布到 npm**，安装包只通过 GitHub Releases 提供，市场收录也使用固定的 Git 提交。这是有意的选择，不是尚未完成的工作：
+
+- 宿主适配器的行为取决于 DSH 版本，一个 `latest` 标签会让用户在不知情的情况下跨版本升级。固定提交让每次升级都对应一个经过验证的 DSH 版本组合。
+- 宿主的 `pluginManager.listVersions()` 对 Git 安装的包直接拒绝，因此本插件自带 `pi_ai_next_update_check` 工具查询 Release；这套检测与 Git 分发是一致的设计。
+- `package.json` 的 `private: true` 与此一致：它防止误发布，同时不限制 GitHub 源码开放。
+
+升级方式：从 [Releases](https://github.com/lengyuqu/dsh-pi-ai-next/releases) 下载新版本 tgz，或在 DSH 插件管理器里按新版本的固定提交地址安装。
