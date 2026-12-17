@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "pi-ai SDK 独立升级",
-    "description": "为 DeepSeek Harness 0.3.0-rc.2 单独加载 pi-ai SDK 1.10.0，保留内置 1.9.0 与其他插件不受影响，无需修改安装包。"
+    "description": "为 DeepSeek Harness 0.3.0-rc.3 单独加载 pi-ai SDK 1.10.0，保留内置 1.9.0 与其他插件不受影响，无需修改安装包。"
   }
 }

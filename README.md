@@ -2,7 +2,7 @@
 
 [![Open Plugin Market](https://img.shields.io/endpoint?url=https%3A%2F%2Fdshopen.org%2Fbadge%2Fdsh-pi-ai-next.json)](https://dshopen.org/zh/plugins/dsh-pi-ai-next/)
 
-为 **DeepSeek Harness 0.3.0-rc.2** 单独接入 **pi-ai SDK 1.10.0** 的社区适配插件。
+为 **DeepSeek Harness 0.3.0-rc.3** 单独接入 **pi-ai SDK 1.10.0** 的社区适配插件。
 
 > **非官方插件，基于 DSH 内置适配器派生，不是从零重写。** 已在 macOS 与 Windows 桌面版验证（Windows 含真实模型调用，见 [VALIDATION.md](VALIDATION.md)）。其他 DSH 版本未验证。升级 DSH 前请先禁用本插件。
 
@@ -31,11 +31,11 @@ git+https://github.com/lengyuqu/dsh-pi-ai-next.git#<40 位提交>&path:/
 
 ### 手动安装
 
-1. 确认 DSH 为 **0.3.0-rc.2**，备份当前 profile 的配置。
+1. 确认 DSH 为 **0.3.0-rc.3**，备份当前 profile 的配置。
 2. 从 [Releases](https://github.com/lengyuqu/dsh-pi-ai-next/releases) 下载插件安装包，或在 DSH 插件管理器中使用以下地址安装。建议先安装但保持禁用：
 
    ```text
-   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.3.3/dsh-pi-ai-next-0.3.3.tgz
+   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.3.4/dsh-pi-ai-next-0.3.4.tgz
    ```
 
 3. 检查 profile 的 `cordis.patch.yml`：如果 `llm-pi-ai` 行含有旧模块名的 `name` 条件，**只移除该条件，保留 id、config 和全部模型参数**。
@@ -72,6 +72,12 @@ git+https://github.com/lengyuqu/dsh-pi-ai-next.git#<40 位提交>&path:/
 - 新版 SDK 目录有模型增删（1.9.0 → 1.10.0）。启用前检查原模型 ID，旧 ID 不保证仍在目录中。
 - Codex Responses 的上游 reasoning 默认值、输出上限、developer 指令布局等变化未单独回退；OAuth/SSE/WebSocket 仍需要使用者真实验证。
 
+### 0.3.4：适配 DSH 0.3.0-rc.3
+
+rc.3 的宿主适配器源码与 rc.2 **逐字节相同**（19 个文件全一致），宿主仍内置 pi-ai 1.9.0。真正变化的是 profile 解析到的 Cordis 运行时：`cordis` 4.2.0 → **4.2.1**，`cordis-plugin-loader` 1.2.0 → **1.2.1**，`cordis-plugin-include` 1.2.0 → **1.2.1**。
+
+本版顺带修了一个过时声明：`@deepseek-ai/cordis-plugin-include` 一直写 `~1.1.0`，而宿主从 rc.2 起就是 1.2.x，现已改为 `~1.2.1`。适配器代码无改动，构建产物哈希与 0.3.3 相同。
+
 ### 0.3.3：适配 DSH 0.3.0-rc.2
 
 rc.2 的宿主适配器相对 rc.1 只有一行文档链接变化（`catalog.ts` 里 `notes/implemented/…` → `notes/archived/…`），没有代码、API 或目录数据改动，宿主仍内置 pi-ai 1.9.0，运行时行为完全一致。本版刷新 `upstream/` 快照、把 peer 依赖抬到 rc.2，`engines.dsh` 仍保持 `^0.3.0-rc.1` 以同时覆盖两个 rc。
@@ -102,7 +108,7 @@ DSH 0.2.2-rc.5 的 Loader 对重复行 ID 采用最后一项，但 ConfigEditor 
 
 0.1.3 给当前 ConfigEditor **实例**安装可撤销的窄范围兼容桥接：只处理本插件替换的 `llm-pi-ai` 槽位，统一读写的行选择规则，并把配置保存为 id-only patch，保证禁用后原适配器仍可读取。保留宿主的文件锁、HMR 串行化、schema 校验、真实 home/CLI 冲突检测及写入失败回滚。其他设置沿用宿主原方法，卸载恢复原实例方法；不改安装包或全局原型。未知重复行拓扑会拒绝写入。
 
-本插件只声明兼容 **DSH 0.3.0-rc.1 及 0.3.0-rc.2**，不提供绕过版本校验的默认开关。
+本插件只声明兼容 **DSH 0.3.0-rc.1 / rc.2 / rc.3**，不提供绕过版本校验的默认开关。
 
 ## 开发与测试
 

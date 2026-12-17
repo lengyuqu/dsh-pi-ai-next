@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.4 — 2026-12-17
+
+Adapt to DSH 0.3.0-rc.3.
+
+The rc.3 host adapter sources are **byte-identical** to rc.2 — all 19 files match, and the host still ships pi-ai 1.9.0. What did change is the Cordis runtime the profile resolves: `cordis` 4.2.0 → **4.2.1**, `cordis-plugin-loader` 1.2.0 → **1.2.1**, and `cordis-plugin-include` 1.2.0 → **1.2.1**.
+
+- Raise every `@deepseek-ai/dsh-*` peer to `0.3.0-rc.3`.
+- Fix a stale requirement: `@deepseek-ai/cordis-plugin-include` was declared `~1.1.0` while the host has shipped 1.2.x since rc.2. It is now `~1.2.1`, and `@deepseek-ai/cordis` / `@deepseek-ai/cordis-plugin-loader` follow to `~4.2.1` / `~1.2.1`.
+- Refresh `upstream/` to the 0.3.0-rc.3 snapshot and its `SHA256SUMS`.
+- `engines.dsh` stays `^0.3.0-rc.1`, which covers rc.1, rc.2 and rc.3.
+- No adapter code changed, so the built bundle hashes are identical to 0.3.3. 35 offline tests pass against the rc.3 host, including the 11 configuration-save tests, and preflight reports every configured route as serviceable.
+
 ## 0.3.3 — 2026-12-14
 
 Adapt to DSH 0.3.0-rc.2.
