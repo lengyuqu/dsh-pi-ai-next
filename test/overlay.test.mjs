@@ -7,7 +7,10 @@ import { LlmAdapter } from '@deepseek-ai/dsh-llm';
 import { applyEntryPatches } from '@deepseek-ai/cordis-plugin-include';
 import { EntryGroup } from '@deepseek-ai/cordis-plugin-loader';
 import { createRequire } from 'node:module';
-const { parse } = createRequire(resolve(process.env.DSH_INSTALL_DIR, 'package.json'))('yaml');
+const hostRequire = createRequire(resolve(process.env.DSH_INSTALL_DIR, 'package.json'));
+const { parse } = hostRequire('yaml');
+// The Host's own range evaluator, so this test asserts the semantics DSH applies.
+const semver = hostRequire('semver');
 
 const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('package.json', root)));
@@ -35,7 +38,39 @@ test('overlay keeps the original row id, namespace and plugin contract', () => {
   assert.match(built, /from ["']pi-ai-sdk-next\//);
   assert.doesNotMatch(built, /from ["']@earendil-works\/pi-ai/);
   assert(!/^\s*(config|disabled):/m.test(patch));
-  assert.equal(manifest.engines.dsh, '^0.3.0-rc.1');
+  // The range names the whole 0.3 line and excludes 0.4.0, which is the support
+  // boundary: 0.2.x ships a different host adapter API and cannot be covered.
+  assert.equal(manifest.engines.dsh, '>=0.3.0-rc.1 <0.4.0-0');
+});
+
+test('the DSH support range covers every 0.3.x release and stops before 0.4.0', () => {
+  // A range rather than a caret, so the 0.4.0 boundary is stated rather than
+  // implied. Evaluated with the Host's own semver, which is what DSH applies.
+  const range = manifest.engines.dsh;
+  const accepts = version => semver.satisfies(version, range, { includePrerelease: true });
+
+  for (const version of ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0', '0.3.7']) {
+    assert.ok(accepts(version), `expected ${version} to be supported`);
+  }
+  // 0.4.0 is outside the declared support boundary, including its prereleases.
+  for (const version of ['0.4.0', '0.4.0-rc.1', '0.4.0-alpha.1', '0.5.0']) {
+    assert.ok(!accepts(version), `expected ${version} to be refused`);
+  }
+  // 0.2.x cannot be covered: its host adapter API predates registry/provider-row.
+  for (const version of ['0.2.2-rc.5', '0.2.3-alpha.4']) {
+    assert.ok(!accepts(version), `expected ${version} to be refused`);
+  }
+});
+
+test('the Anthropic protocol is built through the settings-capable factory', () => {
+  // pi-ai 1.10 added `claudeCodeToolNames`, which `streamSimple` does not accept;
+  // `anthropicMessagesStreams()` is the entry point that applies it to every
+  // request, so the protocol table must go through it rather than the plain api.
+  const built = readFileSync(new URL('lib/adapter.js', root), 'utf8');
+  // The factory is imported and called with an empty settings object; esbuild
+  // mangles the local name, so assert on the import and the call shape.
+  assert.match(built, /anthropic-messages\.js|anthropicMessagesStreams|anthropic-messages["']/);
+  assert.match(built, /"anthropic-messages":\s*\(\)\s*=>\s*\w+\(\{\}\)|'anthropic-messages':\s*\(\)\s*=>\s*\w+\(\{\}\)/);
 });
 
 test('actual Host patch composition and Loader choose one overlay entry and roll back to base', async () => {

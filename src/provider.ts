@@ -21,6 +21,7 @@
 
 import type { Api, ApiKeyAuth, Model, Provider, ProviderStreams } from '@earendil-works/pi-ai'
 import { anthropicMessagesApi } from '@earendil-works/pi-ai/api/anthropic-messages.lazy'
+import { anthropicMessagesStreams } from '@earendil-works/pi-ai/api/anthropic-messages'
 import { googleGenerativeAIApi } from '@earendil-works/pi-ai/api/google-generative-ai.lazy'
 import { openAICompletionsApi } from '@earendil-works/pi-ai/api/openai-completions.lazy'
 import { openAIResponsesApi } from '@earendil-works/pi-ai/api/openai-responses.lazy'
@@ -48,7 +49,11 @@ import { createProvider } from './models.ts'
 const PROTOCOLS: Readonly<Record<string, () => ProviderStreams>> = {
   'openai-completions': openAICompletionsApi,
   'openai-responses': openAIResponsesApi,
-  'anthropic-messages': anthropicMessagesApi,
+  // pi-ai 1.10 added `claudeCodeToolNames`, an Anthropic-only option that
+  // `streamSimple` does not accept. `anthropicMessagesStreams()` is the only
+  // entry point that applies it to every request of a provider, so the table
+  // builds the streams through it and leaves the option at pi-ai's default.
+  'anthropic-messages': () => anthropicMessagesStreams({}),
   'google-generative-ai': googleGenerativeAIApi,
 }
 

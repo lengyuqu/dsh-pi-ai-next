@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 — 2026-12-18
+
+Declare the whole 0.3 line as supported and adopt pi-ai 1.10's Anthropic tool naming.
+
+- **Support range is now `>=0.3.0-rc.1 <0.4.0-0`**, stated as a range rather than a caret so the 0.4.0 boundary is explicit instead of implied. Verified with the Host's own semver: every 0.3.x release including 0.3.0-rc.4 is accepted, and 0.4.0 with all its prereleases is refused. 0.2.x stays outside on purpose — it ships a different host adapter API (no `registry.ts`, `provider-row.ts` or `image-policy.ts`), so declaring it would install a bundle that cannot load.
+- **Adopt `claudeCodeToolNames`.** pi-ai 1.10 sends Anthropic tools under Claude Code's names on an OAuth token (`sk-ant-oat`), and maps calls back, which is what Claude Pro/Max expects. The option is Anthropic-only and `streamSimple` does not accept it, so the Anthropic entry of the protocol table is now built through `anthropicMessagesStreams()` — the one entry point that applies settings to every request — instead of the plain lazy api. Behaviour is unchanged for api-key routes, where pi-ai leaves the feature off.
+- Refresh `upstream/` to the 0.3.0-rc.4 snapshot and raise every `@deepseek-ai/dsh-*` peer to 0.3.0-rc.4. The rc.4 host adapter sources are byte-identical to rc.3 and Cordis stays 4.2.1, so no adapter code changed for that part.
+- pi-ai has no newer release than 1.10.0, so the isolated SDK is unchanged.
+- 2 new offline tests (43 total): the support range is asserted against the Host's semver including the 0.4.0 boundary, and the built bundle is checked to route Anthropic through the settings-capable factory.
+
 ## 0.3.5 — 2026-12-17
 
 Add a read-only update check.

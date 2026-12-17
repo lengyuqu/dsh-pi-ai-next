@@ -2,7 +2,7 @@
 
 [![Open Plugin Market](https://img.shields.io/endpoint?url=https%3A%2F%2Fdshopen.org%2Fbadge%2Fdsh-pi-ai-next.json)](https://dshopen.org/zh/plugins/dsh-pi-ai-next/)
 
-为 **DeepSeek Harness 0.3.0-rc.3** 单独接入 **pi-ai SDK 1.10.0** 的社区适配插件。
+为 **DeepSeek Harness 0.3.x**（0.3.0-rc.1 起，0.4.0 以下）单独接入 **pi-ai SDK 1.10.0** 的社区适配插件。
 
 > **非官方插件，基于 DSH 内置适配器派生，不是从零重写。** 已在 macOS 与 Windows 桌面版验证（Windows 含真实模型调用，见 [VALIDATION.md](VALIDATION.md)）。其他 DSH 版本未验证。升级 DSH 前请先禁用本插件。
 
@@ -31,11 +31,11 @@ git+https://github.com/lengyuqu/dsh-pi-ai-next.git#<40 位提交>&path:/
 
 ### 手动安装
 
-1. 确认 DSH 为 **0.3.0-rc.3**，备份当前 profile 的配置。
+1. 确认 DSH 为 **0.3.x**（0.3.0-rc.1 及以后，0.4.0 以下），备份当前 profile 的配置。
 2. 从 [Releases](https://github.com/lengyuqu/dsh-pi-ai-next/releases) 下载插件安装包，或在 DSH 插件管理器中使用以下地址安装。建议先安装但保持禁用：
 
    ```text
-   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.3.5/dsh-pi-ai-next-0.3.5.tgz
+   https://github.com/lengyuqu/dsh-pi-ai-next/releases/download/v0.4.0/dsh-pi-ai-next-0.4.0.tgz
    ```
 
 3. 检查 profile 的 `cordis.patch.yml`：如果 `llm-pi-ai` 行含有旧模块名的 `name` 条件，**只移除该条件，保留 id、config 和全部模型参数**。
@@ -71,6 +71,16 @@ git+https://github.com/lengyuqu/dsh-pi-ai-next.git#<40 位提交>&path:/
 - 同步 Qwen Token Plan 路线的目录端点与认证环境变量。
 - 新版 SDK 目录有模型增删（1.9.0 → 1.10.0）。启用前检查原模型 ID，旧 ID 不保证仍在目录中。
 - Codex Responses 的上游 reasoning 默认值、输出上限、developer 指令布局等变化未单独回退；OAuth/SSE/WebSocket 仍需要使用者真实验证。
+
+### 0.4.0：声明整个 0.3 线兼容 + 接入 Claude Code 工具名
+
+**兼容范围改为 `>=0.3.0-rc.1 <0.4.0-0`**，用范围而不是 caret 写，让 0.4.0 的边界是明说的而非隐含的。用宿主自己的 semver 验证过：0.3.0-rc.1 到 0.3.x 全部接受，0.4.0 及其所有预发布全部拒绝。
+
+**0.2.x 仍不在范围内**，这是有意的：0.2.x 的宿主适配器 API 与 0.3.x 不兼容（没有 `registry.ts`、`provider-row.ts`、`image-policy.ts`），声明支持只会让用户装上一个加载不起来的包。
+
+**接入 pi-ai 1.10 的 `claudeCodeToolNames`**：OAuth 令牌（`sk-ant-oat`）下按 Claude Code 的规范工具名发送、并把调用映射回来，这正是 Claude Pro/Max 期望的。该选项是 Anthropic 专属且 `streamSimple` 不接受，所以协议表里的 Anthropic 项改为通过 `anthropicMessagesStreams()` 构建——它是唯一能把设置应用到每次请求的入口。api-key 路由行为不变（pi-ai 对非 OAuth 本就关闭该特性）。
+
+rc.4 的宿主适配器源码与 rc.3 逐字节相同，Cordis 仍是 4.2.1，这部分没有适配器代码改动。pi-ai 无新版本，隔离 SDK 不变。
 
 ### 0.3.5：新增自动检测更新
 
@@ -118,7 +128,7 @@ DSH 0.2.2-rc.5 的 Loader 对重复行 ID 采用最后一项，但 ConfigEditor 
 
 0.1.3 给当前 ConfigEditor **实例**安装可撤销的窄范围兼容桥接：只处理本插件替换的 `llm-pi-ai` 槽位，统一读写的行选择规则，并把配置保存为 id-only patch，保证禁用后原适配器仍可读取。保留宿主的文件锁、HMR 串行化、schema 校验、真实 home/CLI 冲突检测及写入失败回滚。其他设置沿用宿主原方法，卸载恢复原实例方法；不改安装包或全局原型。未知重复行拓扑会拒绝写入。
 
-本插件只声明兼容 **DSH 0.3.0-rc.1 / rc.2 / rc.3**，不提供绕过版本校验的默认开关。
+本插件声明兼容 **`>=0.3.0-rc.1 <0.4.0-0`**，即整个 0.3 线（含各 rc）而排除 0.4.0。不提供绕过版本校验的默认开关。
 
 ## 开发与测试
 

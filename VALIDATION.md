@@ -2,7 +2,7 @@
 
 ## 已验证环境
 
-- macOS DSH desktop **0.3.0-rc.3**，内置 pi-ai SDK 1.9.0。
+- macOS DSH desktop **0.3.0-rc.4**，内置 pi-ai SDK 1.9.0。
 - Windows 11（x64）DSH desktop **0.2.2-rc.5**（0.1.4 时验证）：构建、类型检查、离线测试与公开发布审计全部通过。
 - 适配后 SDK：`pi-ai-sdk-next` → `npm:@earendil-works/pi-ai@1.10.0`。
 - 运行时兼容修正在 0.1.1 验证；0.1.2 是首次公开发行，保留相同运行时源码并补充许可、公开文档与发布检查。
@@ -22,6 +22,14 @@
 - 35 项离线测试（0.3.0 起；0.1.3 的 11 项配置保存测试随上游修复一并移除）：真实 Host patch/Loader 选择与回滚；SDK public imports；Completions 文本、推理、usage、工具调用；错误分类与单次请求；截断/空输出；取消与超时；Anthropic signed-thinking 回放及禁用 threads；1.9 的 `reasoning_details` 签名增量合并与 `google-interactions` 拒绝。
 - `lib/adapter.js.map` 仅引用相对源码，内嵌源码与公开 `src/` 一致。
 - SDK 运行时导入使用独立别名，宿主核心依赖保持共享。
+
+## 0.4.0：兼容范围与 Claude Code 工具名
+
+- 兼容范围改为 `>=0.3.0-rc.1 <0.4.0-0`，并用宿主自带的 semver 断言：0.3.0-rc.1 / rc.2 / rc.3 / rc.4 / 0.3.0 / 0.3.7 接受，0.4.0 及其预发布拒绝，0.2.x 拒绝。
+- rc.4 宿主适配器 19 个源文件与 rc.3 逐字节相同，Cordis 仍 4.2.1；升级指南无 rc.3/rc.4 段落。
+- pi-ai 最新仍为 1.10.0，无 SDK 可升。
+- Anthropic 协议改由 `anthropicMessagesStreams()` 构建以应用 `claudeCodeToolNames`；构建产物断言覆盖该接入。
+- 真实 profile 预检 4 条路由全部可服务；Anthropic 目录 16 个模型仍全部强制 `supportsMessageThreads: false`（全历史回放未被新接入破坏）。
 
 ## 更新检测（0.3.5）
 
