@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0 — 2026-12-27
+
+Adapt the overlay to DSH 0.4.0-rc.1 and move the isolated SDK to pi-ai 1.12.0. The host's built-in pi-ai 1.11.0 stays untouched.
+
+- **Rebase onto DSH 0.4.0-rc.1.** Refresh `upstream/` to the 19 adapter sources and manifest shipped in 0.4.0-rc.1. Twelve files differ from rc.4; most of the delta compresses long comments into README references. Behaviour changes adopted with the new baseline: Google compat gains `thinkingConfig` and `requiresToolCallId`, request images default each unspecified dimension to 2000px, and `schema_enforcement_failed` classifies as `SERVER` with no HTTP status.
+- **Support range is now `>=0.4.0-rc.1 <0.5.0-0`.** The overlay is rebased onto the 0.4 host adapter and intentionally excludes 0.3.x and 0.5.x. Cordis peers follow the host: `cordis` `~4.3.0`, `cordis-plugin-loader` / `cordis-plugin-include` `~1.3.0`, `schemastery` `~3.21.0`; every `@deepseek-ai/dsh-*` peer moves to `0.4.0-rc.1`. `engines.node` remains `>=24.22.3`.
+- **Isolated SDK 1.10.0 → 1.12.0.** The npm alias and dev dependency are pinned to `@earendil-works/pi-ai@1.12.0`. pi-ai 1.11.0 removes 57 chat model entries, lowers capacities for 30 models and drops one reasoning level on two models; 1.12.0 is mostly preferred-provider ordering and OAuth details. Exhaustive compat gates and the offline catalog/stream tests pass against 1.12.0.
+- **Carry DSH's Gemini tool-signature patch.** DSH 0.4 patches its built-in pi-ai 1.11.0 so `tool_calls[].extra_content.google.thought_signature` enters replay state and is sent back on the next turn. The isolated npm alias does not inherit package-manager patches, so `src/pi-ai-gemini-patch.ts` installs a narrow ESM load hook for the alias's `openai-completions` module before it is lazily loaded. The hook leaves an SDK that already has the fix untouched, and fails loud if the pinned source layout is unrecognized.
+- **Keep every existing overlay change.** Anthropic still forces full-history requests and builds through `anthropicMessagesStreams()` for `claudeCodeToolNames`; the ConfigEditor save bridge is retained because 0.4.0-rc.1 still reproduces the Host's override error on duplicate `llm-pi-ai` rows; the read-only update tool and the numeric ACTIVE-state check in the registry are unchanged.
+- **Tests: 46 total, 3 new.** New regressions cover Google `thinkingConfig`/`requiresToolCallId` materialization, 2000px default image dimensions with catalog/profile overrides, and a loopback Gemini tool-call round trip that asserts the signature survives stream and replay. Version/range assertions move to 0.5.0, SDK 1.12.0, host SDK 1.11.0 and DSH 0.4.x. Build, typecheck and all 46 tests pass on Windows DSH 0.4.0-rc.1; `scripts/preflight.mjs` reports all 3 configured routes serviceable.
+
 ## 0.4.0 — 2026-12-18
 
 Declare the whole 0.3 line as supported and adopt pi-ai 1.10's Anthropic tool naming.

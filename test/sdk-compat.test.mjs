@@ -1,4 +1,4 @@
-// Entirely offline: real PiAiAdapter -> pi-ai 1.10.0 -> loopback HTTP fixtures.
+// Entirely offline: real PiAiAdapter -> isolated pi-ai 1.12.0 -> loopback HTTP fixtures.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
@@ -6,6 +6,7 @@ import test from 'node:test';
 import { PiAiAdapter } from '../lib/index.js';
 import { resolveProfiles } from '../src/config.ts';
 import { catalogProvider, catalogProviderIds } from '../src/catalog.ts';
+import { resolveImageRequestBudget } from '../src/image-policy.ts';
 import { getBuiltinModels, builtinProviders } from '@earendil-works/pi-ai/providers/all';
 
 const fixtureModel = 'offline-fixture';
@@ -88,8 +89,8 @@ test('SDK public imports and chat catalog remain usable', async () => {
   assert.ok(getBuiltinModels('deepseek').length > 0);
 });
 
-test('SDK 1.9 google-interactions stays catalog-only, and this build refuses it as an override', () => {
-  // pi-ai 1.9 adds a google-interactions wire protocol and a google-ai-ultra
+test('google-interactions stays catalog-only, and this build refuses it as an override', () => {
+  // pi-ai 1.9 added a google-interactions wire protocol and a google-ai-ultra
   // catalog key. That key has no builtinProviders() entry because pi-ai expects
   // each application to register its own Google OAuth client, so this overlay
   // only records its endpoint for a hand-declared route; the route still needs
@@ -109,7 +110,7 @@ test('SDK 1.9 google-interactions stays catalog-only, and this build refuses it 
   } }), /cannot serve/);
 });
 
-test('SDK 1.9 keeps signature-only reasoning_details deltas in replay state', async t => {
+test('SDK keeps signature-only reasoning_details deltas in replay state', async t => {
   // OpenRouter streams a reasoning entry's text first and its signature later.
   // pi-ai 1.7 dropped the signature-only delta; 1.9 parses it as text: '' and
   // merges it into the entry. Losing it silently breaks signed thinking replay.
@@ -128,6 +129,34 @@ test('SDK 1.9 keeps signature-only reasoning_details deltas in replay state', as
   assert.equal(details.length, 1, 'deltas for one index must merge into one entry');
   assert.equal(details[0].text, 'Step one. Step two.');
   assert.equal(details[0].signature, 'sig-only-delta');
+});
+
+test('DSH 0.4 Google thinking and tool-call-id compat fields materialize', () => {
+  // 0.4 exposes these two fields on Google protocol routes and models. They
+  // must reach the pi-ai Model instead of being filtered out by the compat gate.
+  const profile = resolveProfiles({ [route]: {
+    api: 'google-generative-ai', baseURL: 'https://example.invalid/v1beta',
+    models: [{ id: 'gemini-helium', compat: { thinkingConfig: 'level', requiresToolCallId: true } }],
+    compat: { supportsStrictMode: true },
+  } }).get(route);
+  const model = profile.piProvider.getModels()[0];
+  assert.equal(model.compat.thinkingConfig, 'level');
+  assert.equal(model.compat.requiresToolCallId, true);
+  assert.equal(model.compat.supportsStrictMode, true);
+});
+
+test('request image limits default to 2000px and honor catalog and profile values', () => {
+  const profile = { requestImagePixelBudget: 1000, maxImageBytes: 1200,
+    maxRequestImageBytes: 4000, requestImageBudgetCount: 1 };
+  assert.deepEqual(resolveImageRequestBudget({}, profile),
+    { maxPixels: 1000, maxImageBytes: 1200, maxWidth: 2000, maxHeight: 2000 });
+  assert.deepEqual(resolveImageRequestBudget(
+    { inputLimits: { images: { resize: { maxWidth: 800, maxHeight: 600 } } } }, profile),
+    { maxPixels: 1000, maxImageBytes: 1200, maxWidth: 800, maxHeight: 600 });
+  assert.deepEqual(resolveImageRequestBudget(
+    { inputLimits: { images: { resize: { maxWidth: 800, maxHeight: 600 } } } },
+    { ...profile, requestImageMaxDimension: 512 }),
+    { maxPixels: 1000, maxImageBytes: 1200, maxWidth: 512, maxHeight: 512 });
 });
 
 test('catalog and custom Anthropic models keep full-history requests', () => {
@@ -188,6 +217,40 @@ test('adapter preserves streamed tool id/name, final arguments, and tool finish'
   assert.equal(chunks.filter(x => x.type === 'tool-call-delta').map(x => x.argumentsDelta).join(''), '{"query":"hello"}');
   assert.equal(finish(chunks).reason.kind, 'tool-calls');
   assert.equal(ep.requests[0].body.tools[0].function.name, 'lookup');
+});
+
+test('Gemini tool-call thought signatures survive streaming and are replayed', async t => {
+  // DSH 0.4 patches its built-in pi-ai for this; the overlay carries the same
+  // fix onto the isolated alias. Without it Gemini rejects the next step.
+  const ep = await endpoint(t, (req, res) => {
+    if (ep.requests.length === 1) {
+      sse(res, [
+        chunk({ role: 'assistant', tool_calls: [{ index: 0, id: 'call_gemini', type: 'function',
+          function: { name: 'lookup', arguments: '{"query":' },
+          extra_content: { google: { thought_signature: 'gemini-tool-signature' } } }] }),
+        chunk({ tool_calls: [{ index: 0, function: { arguments: '"hello"}' } }] }),
+        chunk({}, 'tool_calls', { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 }),
+      ]);
+      return;
+    }
+    assert.equal(req.body.messages.find(message => message.role === 'assistant')
+      .tool_calls[0].extra_content?.google?.thought_signature, 'gemini-tool-signature');
+    sse(res, [chunk({ content: 'Done.' }), chunk({}, 'stop')]);
+  });
+  const a = adapter(ep.url);
+  const first = await collect(a.stream({ ...baseOptions, tools }));
+  const finished = finish(first);
+  assert.equal(finished.reason.kind, 'tool-calls');
+  assert.equal(finished.replayState.blocks.find(block => block.type === 'tool-call').thoughtSignature,
+    'gemini-tool-signature');
+  const assistant = { role: 'assistant',
+    content: first.filter(item => item.type === 'block-end').map(item => item.block),
+    source: { provider: route, model: fixtureModel, replayState: finished.replayState } };
+  const second = await collect(a.stream({ ...baseOptions, tools,
+    messages: [user, assistant, { role: 'tool', toolCallId: 'call_gemini',
+      content: [{ type: 'text', text: 'result' }] }] }));
+  assert.equal(finish(second).reason.kind, 'stop');
+  assert.equal(ep.requests.length, 2);
 });
 
 test('malformed completed tool arguments fail, but length-limited tool output preserves max-tokens', async t => {

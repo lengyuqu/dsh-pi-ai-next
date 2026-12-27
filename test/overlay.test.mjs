@@ -15,15 +15,18 @@ const semver = hostRequire('semver');
 const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('package.json', root)));
 
-test('overlay pins private SDK 1.10.0 and shares DSH adapter identity', () => {
-  assert.equal(overlay.sdkVersion, '1.10.0');
-  assert.equal(manifest.dependencies['pi-ai-sdk-next'], 'npm:@earendil-works/pi-ai@1.10.0');
+test('overlay pins private SDK 1.12.0 and shares DSH adapter identity', () => {
+  assert.equal(overlay.sdkVersion, '1.12.0');
+  assert.equal(manifest.dependencies['pi-ai-sdk-next'], 'npm:@earendil-works/pi-ai@1.12.0');
   assert.equal(manifest.dependencies['@earendil-works/pi-ai'], undefined);
+  assert.equal(manifest.devDependencies['@earendil-works/pi-ai'], '1.12.0');
   const sdk = JSON.parse(readFileSync(new URL('node_modules/pi-ai-sdk-next/package.json', root)));
-  assert.equal(sdk.version, '1.10.0');
+  assert.equal(sdk.version, '1.12.0');
+  assert.equal(manifest.version, '0.5.0');
+  assert.equal(overlay.pluginVersion, manifest.version);
   assert(overlay.PiAiAdapter.prototype instanceof LlmAdapter);
   const hostSdk = JSON.parse(readFileSync(resolve(process.env.DSH_INSTALL_DIR, '../../@earendil-works/pi-ai/package.json')));
-  assert.equal(hostSdk.version, '1.9.0', 'built-in SDK must remain untouched');
+  assert.equal(hostSdk.version, '1.11.0', 'built-in SDK must remain untouched');
 });
 
 test('overlay keeps the original row id, namespace and plugin contract', () => {
@@ -38,26 +41,26 @@ test('overlay keeps the original row id, namespace and plugin contract', () => {
   assert.match(built, /from ["']pi-ai-sdk-next\//);
   assert.doesNotMatch(built, /from ["']@earendil-works\/pi-ai/);
   assert(!/^\s*(config|disabled):/m.test(patch));
-  // The range names the whole 0.3 line and excludes 0.4.0, which is the support
-  // boundary: 0.2.x ships a different host adapter API and cannot be covered.
-  assert.equal(manifest.engines.dsh, '>=0.3.0-rc.1 <0.4.0-0');
+  // The range starts at the host release this overlay was rebased onto and
+  // stops before the next minor. The 0.3 host adapter API cannot be covered.
+  assert.equal(manifest.engines.dsh, '>=0.4.0-rc.1 <0.5.0-0');
 });
 
-test('the DSH support range covers every 0.3.x release and stops before 0.4.0', () => {
-  // A range rather than a caret, so the 0.4.0 boundary is stated rather than
+test('the DSH support range covers every 0.4.x release and stops before 0.5.0', () => {
+  // A range rather than a caret, so the 0.5.0 boundary is stated rather than
   // implied. Evaluated with the Host's own semver, which is what DSH applies.
   const range = manifest.engines.dsh;
   const accepts = version => semver.satisfies(version, range, { includePrerelease: true });
 
-  for (const version of ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0', '0.3.7']) {
+  for (const version of ['0.4.0-rc.1', '0.4.0-rc.2', '0.4.0', '0.4.7']) {
     assert.ok(accepts(version), `expected ${version} to be supported`);
   }
-  // 0.4.0 is outside the declared support boundary, including its prereleases.
-  for (const version of ['0.4.0', '0.4.0-rc.1', '0.4.0-alpha.1', '0.5.0']) {
+  // 0.5.0 is outside the declared support boundary, including its prereleases.
+  for (const version of ['0.5.0', '0.5.0-rc.1', '0.5.0-alpha.1', '0.6.0']) {
     assert.ok(!accepts(version), `expected ${version} to be refused`);
   }
-  // 0.2.x cannot be covered: its host adapter API predates registry/provider-row.
-  for (const version of ['0.2.2-rc.5', '0.2.3-alpha.4']) {
+  // Older host adapter APIs cannot be covered by this rebased source.
+  for (const version of ['0.3.0-rc.1', '0.3.0-rc.4', '0.3.7', '0.4.0-alpha.3']) {
     assert.ok(!accepts(version), `expected ${version} to be refused`);
   }
 });

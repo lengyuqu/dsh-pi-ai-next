@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "pi-ai SDK 独立升级",
-    "description": "为 DeepSeek Harness 0.3.x（0.3.0-rc.1 起，0.4.0 以下）单独加载 pi-ai SDK 1.10.0，内置 1.9.0 不受影响。"
+    "description": "为 DeepSeek Harness 0.4.x（0.4.0-rc.1 起，0.5.0 以下）单独加载 pi-ai SDK 1.12.0，内置 1.11.0 不受影响。"
   }
 }

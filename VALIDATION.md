@@ -2,9 +2,10 @@
 
 ## 已验证环境
 
-- macOS DSH desktop **0.3.0-rc.4**，内置 pi-ai SDK 1.9.0。
+- Windows 11（x64）DSH desktop **0.4.0-rc.1**（0.5.0 验证）：构建、类型检查、46 项离线测试与真实 profile 的 3 条路由预检通过；内置 pi-ai SDK **1.11.0**。
+- macOS DSH desktop **0.3.0-rc.4**，内置 pi-ai SDK 1.9.0（插件 0.4.0 及更早版本的验证环境）。
 - Windows 11（x64）DSH desktop **0.2.2-rc.5**（0.1.4 时验证）：构建、类型检查、离线测试与公开发布审计全部通过。
-- 适配后 SDK：`pi-ai-sdk-next` → `npm:@earendil-works/pi-ai@1.10.0`。
+- 适配后 SDK：`pi-ai-sdk-next` → `npm:@earendil-works/pi-ai@1.12.0`。
 - 运行时兼容修正在 0.1.1 验证；0.1.2 是首次公开发行，保留相同运行时源码并补充许可、公开文档与发布检查。
 - 0.2.0 在 macOS 上重跑全部检查：构建、类型检查、33 项离线测试与公开发布审计通过。SDK 升级的回归证据见下节。
 - 0.3.0 在 macOS 上重跑全部检查：构建、类型检查、35 项离线测试与公开发布审计通过，并对真实 profile 的 5 条路由做了预检。
@@ -19,9 +20,22 @@
 ## 自动检查
 
 - SDK catalog 与 exhaustive compat-gate 类型检查。
-- 35 项离线测试（0.3.0 起；0.1.3 的 11 项配置保存测试随上游修复一并移除）：真实 Host patch/Loader 选择与回滚；SDK public imports；Completions 文本、推理、usage、工具调用；错误分类与单次请求；截断/空输出；取消与超时；Anthropic signed-thinking 回放及禁用 threads；1.9 的 `reasoning_details` 签名增量合并与 `google-interactions` 拒绝。
+- 46 项离线测试（0.5.0 起；0.4.0 时 43 项，0.3.0 时 35 项）：真实 Host patch/Loader 选择与回滚；SDK public imports；Completions 文本、推理、usage、工具调用；错误分类与单次请求；截断/空输出；取消与超时；Anthropic signed-thinking 回放及禁用 threads；`reasoning_details` 签名增量合并与 `google-interactions` 拒绝；Google `thinkingConfig` / `requiresToolCallId` 落地；请求图片默认 2000px 及路由/目录覆盖；Gemini 工具调用 thought-signature 的流式捕获与下一轮回放；配置保存桥的 11 项回归；只读更新检测。
 - `lib/adapter.js.map` 仅引用相对源码，内嵌源码与公开 `src/` 一致。
 - SDK 运行时导入使用独立别名，宿主核心依赖保持共享。
+
+## DSH 0.3.0-rc.4 → 0.4.0-rc.1 适配（0.5.0）
+
+- 运行宿主为 Windows 11 上的 DSH desktop **0.4.0-rc.1**（`Runtime.getVersion` 确认），内置 pi-ai **1.11.0**、Cordis **4.3.0**、`cordis-plugin-loader` / `cordis-plugin-include` **1.3.0**、schemastery **3.21.0**。
+- `upstream/` 刷新为宿主随附 `@deepseek-ai/dsh-llm-pi-ai@0.4.0-rc.1` 的 19 个源文件与清单，`SHA256SUMS` 重新生成。逐文件对比旧快照：12 个文件变化、7 个逐字节不变；大部分差异是把长注释压成 README 引用，实际代码变化为 Google 兼容门新增 `thinkingConfig`/`requiresToolCallId`、请求图片默认宽高 2000px、`schema_enforcement_failed` 归类为 `SERVER`，以及目录/错误文案的细节。
+- 通读 0.4 线升级指南并核对使用面：`v0.4.0-alpha.1` 的 pi-ai 1.11 目录变更已纳入迁移说明；Cordis 关联服务冒号键名、监听器 `EventOptions` 在本插件中没有受影响写法；`v0.4.0-alpha.2` 的 `std:timer` 与 `ctx.agents.create()` 未被本插件使用；`v0.4.0-alpha.3` 的 LLM 类型映射声明迁移只影响 `.d.ts`，本插件没有 `declare module '@deepseek-ai/dsh-llm'`。
+- 支持范围改为 `>=0.4.0-rc.1 <0.5.0-0`，用宿主自带 semver 断言 0.4.0-rc.1 / rc.2 / 0.4.0 / 0.4.7 接受，0.5.0 及其预发布与 0.3.x 拒绝。所有 DSH peer 与 Cordis 系列版本跟随宿主。
+- 隔离 alias 与 devDependency 升到 `@earendil-works/pi-ai@1.12.0`，锁文件同步；`scripts/build.mjs` 的版本门禁与 typecheck 提示随之更新。exhaustive compat gates 在 1.12.0 下通过，`provider-data.generated.ts` 的 provider 集合/端点与 1.12.0 `builtinProviders()` 对齐（`google-ai-ultra` 仍只记录端点）。
+- **宿主补丁移植**：宿主内置 1.11.0 的 `dist/api/openai-completions.js` 与 npm 1.11.0 不同，正是 Gemini tool-call `extra_content.google.thought_signature` 的捕获与回放补丁。隔离 alias 不会自动获得宿主包补丁，因此新增 `src/pi-ai-gemini-patch.ts`，通过 `node:module` 的 `registerHooks` 在 `openai-completions` 懒加载前改写隔离 alias 对应模块的两处源码。补丁有幂等标记，识别到 SDK 已修复时不改写，源码布局不匹配时抛错；loopback 测试断言第一轮流中的 `extra_content` 进入 replay state，第二轮请求原样带回。
+- **配置保存桥仍然必要**：0.4.0-rc.1 的 Host ConfigEditor 仍会先复现原版 override 错误，桥接后 11 项保存/回滚/冲突测试全部通过；`Context.root` 仍为 Symbol。
+- Anthropic 全历史回放强制与 `anthropicMessagesStreams()` 接入保留，Anthropic 目录与自定义路由测试通过；registry 仍以 `fiber.state === 2` 判断 ACTIVE（Cordis 4.3 也不导出 `FiberState`）。
+- 验证结果：`pnpm run build` 通过（adapter SHA-256 `7d3cecae1fe7446849866c3a1d0038f09b560500f19b897296f52908feb1252a`，provider-row SHA-256 `5528d933e8670fab8879fdf8255e26291f87b80a1fd98d483469c3c35a464e07`）；`pnpm run typecheck` 通过；`pnpm test` 46/46 通过。
+- 用真实 profile 的 `cordis.patch.yml` 跑 `scripts/preflight.mjs`：3 条已配置路由（`zai-coding-cn` 2 个模型、`openai` 4 个、`google` 3 个）全部 `catalogError: null`、`modelErrors: []`。预检只读配置，不访问供应商；本轮未发起真实网络模型调用。
 
 ## 0.4.0：兼容范围与 Claude Code 工具名
 
@@ -108,3 +122,4 @@
 - 桌面包不提供完整 DSH 类型声明，完整宿主源码类型检查不可用；类型检查仅覆盖 SDK catalog 和 exhaustive gates。
 - 新 SDK 目录有模型增删，使用者需要预检自己的配置。
 - 只支持声明的 DSH 版本；升级 DSH 前先禁用本插件。
+- 隔离 SDK 的 Gemini 工具签名修复依赖钉住的 1.12.0 源码布局；构建门禁与离线测试会立即暴露布局变化，若升级 SDK 需重新核对并重放补丁。
